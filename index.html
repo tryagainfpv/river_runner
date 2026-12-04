@@ -889,7 +889,7 @@ function program(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_S
 function attr(loc,size,stride,off,div){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,stride,off);gl.vertexAttribDivisor(loc,div||0);}
 function mesh(geo){if(mesh.zmap){const v=geo.v;for(let i=2;i<v.length;i+=10)v[i]=mesh.zmap(v[i]);} /* a fuselage lengthened or shortened to its real proportions (see c2_planes.js) */
   if(mesh.pre)mesh.pre(geo);if(mesh.log)mesh.log.push(geo);const data=new Float32Array(geo.v),vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-  attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);gl.bindVertexArray(null);return{vao,buf,n:data.length/10};}
+  attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);gl.bindVertexArray(null);return{vao,buf,n:data.length/10,geo:window.__keepGeo?geo:undefined};}
 function instanced(base,list){/* list: [x,y,z,rot, sx,sy,sz,tint]* */
   const vao=gl.createVertexArray(),ib=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,base.buf);attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);
   gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(list),gl.STATIC_DRAW);attr(3,4,32,0,1);attr(4,4,32,16,1);gl.bindVertexArray(null);return{vao,buf:ib,n:base.n,count:list.length/8};}
@@ -4234,12 +4234,16 @@ const PLANES=(function(){
   const TUNES=Object.assign({j3:[1,1,1,1],carbon:[1,1.05,1.06,1.08],zenith:[1,1.02,1.04,1.04],kitfox:[1,.98,1.08,1.04],storch:[1,.95,.94,1],mustang:[1,1.06,1.06,1.02],otter:[1.15,1.04,.94,.96],beaver:[1.08,1,.96,.98]},MORE.tunes);
   /* what an aeroplane can hit is read off its own model: the body's vertices, thin wires left out, kept one to a cell about 2 ft
      across, and the lowest bit of the tyres left off so that standing on the ground is not hitting it */
-  const hullOf=geo=>{const v=geo.v,thin=geo.thin||[],cells=new Map(),CELL=2.1;let ti=0;
+  const hullOf=geo=>{const v=geo.v,thin=geo.thin||[],cells=new Map(),CELL=1.7;let ti=0;
+    /* the extremes of the skin (wing tip, nose, tail, top, belly): a cell's average would pull each of them in */
+    const ext={};const keep=(k,val,x,y,z)=>{if(!ext[k]||val>ext[k][0])ext[k]=[val,Math.abs(x),y,z];};
     for(let i=0;i<v.length;i+=10){if(v[i+1]<-4.3)continue;
       let wire=false;for(const[a,b]of thin)if(i>=a&&i<b){wire=true;break;}if(wire)continue;
       const x=Math.abs(v[i]),k=Math.round(x/CELL)+','+Math.round(v[i+1]/CELL)+','+Math.round(v[i+2]/CELL),c=cells.get(k)||cells.set(k,[0,0,0,0]).get(k);
-      c[0]+=x;c[1]+=v[i+1];c[2]+=v[i+2];c[3]++;}
+      c[0]+=x;c[1]+=v[i+1];c[2]+=v[i+2];c[3]++;
+      keep('x',x,v[i],v[i+1],v[i+2]);keep('zn',v[i+2],v[i],v[i+1],v[i+2]);keep('zt',-v[i+2],v[i],v[i+1],v[i+2]);keep('yt',v[i+1],v[i],v[i+1],v[i+2]);keep('yb',-v[i+1],v[i],v[i+1],v[i+2]);}
     const pts=[];for(const c of cells.values()){const n=c[3],x=c[0]/n,y=c[1]/n,z=c[2]/n;pts.push([x,y,z]);if(x>.6)pts.push([-x,y,z]);}
+    for(const k in ext){const e=ext[k];pts.push([e[1],e[2],e[3]]);if(e[1]>.6)pts.push([-e[1],e[2],e[3]]);}
     return pts;};
   /* real wingspans in feet, J-3 Cub as the measure of one */
   const REAL_SPAN={j3:35.25,champ:35,l4:35.25,supercub:35.2,carbon:34.25,kitfox:30.67,zenith:29.8,rebel:30,storch:46.75,courier:39,beaver:48,c185:35.83,waco:30,reliant:41.6,seabee:37.67,otter:65,goose:49,bronco:40,mustang:37,p38:52,catalina:104};
@@ -5546,7 +5550,7 @@ function sandHeight(x,z){let h=0;const ci=Math.floor(z/CH);
   return h;}
 /* >0 outside the boulder (about that many feet), <0 inside */
 function rockGap(k,p){const dx=p[0]-k.x,dz=p[2]-k.z,c=Math.cos(k.rot),s=Math.sin(k.rot),
-  e=Math.hypot((c*dx-s*dz)/(k.rx*.88),(p[1]-k.y)/(k.ry*.88),(s*dx+c*dz)/(k.rz*.88));return(e-1)*Math.min(k.rx,k.ry,k.rz);}
+  e=Math.hypot((c*dx-s*dz)/(k.rx*.96),(p[1]-k.y)/(k.ry*.96),(s*dx+c*dz)/(k.rz*.96));return(e-1)*Math.min(k.rx,k.ry,k.rz);}
 const hullWorld=m=>(m.hull||HULL).map(p=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]]);
 const HULL=(function(){const pts=[],line=(a,b,n)=>{for(let i=0;i<=n;i++)pts.push([0,1,2].map(k=>lerp(a[k],b[k],i/n)));};
   line([-17.2,3.0,1.3],[17.2,3.0,1.3],18);line([0,0,7.6],[0,0,-14.4],11);line([-3.5,-4.8,3.1],[3.5,-4.8,3.1],4);
@@ -5576,7 +5580,7 @@ function hitTest(model,pos,solid){ /* solid: leave out the forest and the banks,
   const ci=Math.floor(pos[2]/CH),tipOf=tipFlags(model.hull||HULL);
   for(let i=ci-1;i<=ci+1;i++){const c=chunks.get(i);if(!c)continue;
     for(const o of c.obst){if(Math.abs(o.z-pos[2])>150)continue;
-      for(const k of o.caps){if(!capNear(k,pos,HR))continue;for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t)+.15;if(d2<r*r)return'wood';}}}
+      for(const k of o.caps){if(!capNear(k,pos,HR))continue;for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t)+(k.snag?-.35:.15);if(d2<r*r)return'wood';}}}
     for(const{b}of c.bridges){if(Math.abs(b.z-pos[2])>40)continue;
       for(const p of pts){const out=Math.abs(p[2]-b.z)-BT/2;if(out>0&&out<10&&p[1]<12&&b.piers.some(q=>Math.abs(p[0]-b.cx-q)<6*(1-out/10)))return'bridge';
         if(out>.3||p[1]>DECK+(DECK_TOP[b.style]||6))continue;const u=p[0]-b.cx;if(!b.open.some(o=>p[1]<openingTop(o,u)))return'bridge';}}
@@ -6696,7 +6700,7 @@ showGear();{const w=gearTarget(plane(),S.z);S.gearT=S.gearT===undefined?w:S.gear
       const solid=returning?hitTest(planeMatrix(),[S.x,S.y,S.z],true):null;
       if(solid)crash(solid);
       else if(returning||S.bound.shield){S.tail=null;boundCheck(dt);}
-      else{const here=[S.x,S.y,S.z],pm=planeMatrix(),other=trafficHit(pm,here),hit=other?'plane':(craftWho=craftHit(here,0))?'craft':touched||hitTest(pm,here,true)||hitTest(pm,here); /* solid first: a tree must not hide a bridge */
+      else{const here=[S.x,S.y,S.z],pm=planeMatrix(),other=trafficHit(pm,here),hit=other?'plane':(craftWho=craftHit(here,0,0,pm._w||(pm._w=hullWorld(pm))))?'craft':touched||hitTest(pm,here,true)||hitTest(pm,here); /* solid first: a tree must not hide a bridge */
         if(other)knockDown(other);
         /* the forest and the banks are the soft edge: reach them and you are flown back. The river's obstacles are solid. */
         if(hit==='tree'||hit==='ground'){S.bound.warn=S.bound.warn||'edge';chime(1);takeOver();}
@@ -7026,7 +7030,7 @@ const SKINS=[[.74,.55,.42],[.55,.38,.27],[.85,.67,.54],[.42,.28,.20]];
 const BODYC=[[.80,.15,.12],[.95,.55,.12],[.93,.93,.90],[.32,.44,.24],[.15,.38,.75],[.93,.78,.15],[.78,.68,.50],[.12,.12,.14],[.55,.55,.58]];
 const KAYAKC=[[.96,.78,.10],[.12,.36,.82],[.82,.14,.12],[.16,.62,.28]];
 const CMESH=new Map();
-const cmesh=(key,build)=>{let m=CMESH.get(key);if(!m){const g=new Geo();build(g);m=mesh(g);CMESH.set(key,m);}return m;};
+const cmesh=(key,build)=>{let m=CMESH.get(key);if(!m){const g=new Geo();build(g);m=mesh(g);m.geo=g;CMESH.set(key,m);}return m;};
 const DK=[.10,.10,.12],GLASS=[.62,.80,.88],CHROME=[.72,.72,.74];
 /* a seated person: hips, chest, shoulders, neck and a face under a hat or helmet; arms and legs bend at elbow and knee.
    o.arms: where both hands are (x mirrored about o.ax, default the person's own x); o.legs: where both feet are (x mirrored) */
@@ -7284,11 +7288,37 @@ function craftMove(n,dt){
     else if(n.kind===3){n.ripT=.28;rings.push({x:n.x-Math.sin(n.h)*8,z:n.z-Math.cos(n.h)*8,age:0,life:1.7,r:9});}
     else{n.ripT=n.kind===1?.1:.07;const sp=n.kind===2;if(n.kind===1)for(const q of[-1,1])smoke.push({x:n.x-Math.sin(n.h)*5.5+Math.cos(n.h)*q*2.2,y:.9,z:n.z-Math.cos(n.h)*5.5-Math.sin(n.h)*q*2.2,age:0,chim:1,dust:1,life:2.8,vx:(Math.random()-.5)*1.2,vz:-n.v*.12});for(let i=0;i<2;i++)drops.push({x:n.x-Math.sin(n.h)*K.hl*K.s*.8+(Math.random()-.5)*3,y:.6,z:n.z-Math.cos(n.h)*K.hl*K.s*.8,vx:(Math.random()-.5)*5,vy:3+Math.random()*5,vz:-n.v*.15+Math.random()*3,age:.9,r:.7+Math.random()*.9,sand:!sp});}}
 }
-/* does the aeroplane at pos (in lead seconds) run into one? returns the craft */
-function craftHit(pos,lead,pad){
+/* the shape of each craft as a height map (its top at every half foot of its length and width), taken from the very mesh that is drawn,
+   with its wheels and, on the airboat, the cage of its fan: an aeroplane touches a craft only where the craft is really there */
+const CHF=new Map(),CHC=.5;
+function craftHF(n){
+  const key=n.kind+':'+n.model;let h=CHF.get(key);if(h)return h;
+  const m=n.kind===0?kayakMesh(n.col,n.look):n.kind===1?vehMesh(n.model,n.col,n.look):n.kind===2?sledMesh(n.model,n.col,n.look):boatMesh(n.model,n.col,n.look,n.look2);
+  const v=m.geo.v;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<v.length;i+=10){x0=Math.min(x0,v[i]);x1=Math.max(x1,v[i]);z0=Math.min(z0,v[i+2]);z1=Math.max(z1,v[i+2]);}
+  const V=n.kind===1?VEH[n.model]:null;if(V)for(const w of V.wheels){const r=w[3]||V.r;x0=Math.min(x0,-w[0]-V.w/2);x1=Math.max(x1,w[0]+V.w/2);z0=Math.min(z0,w[2]-r);z1=Math.max(z1,w[2]+r);}
+  x0-=CHC;z0-=CHC;x1+=CHC;z1+=CHC;const nx=Math.ceil((x1-x0)/CHC)+1,nz=Math.ceil((z1-z0)/CHC)+1,top=new Float32Array(nx*nz).fill(-1e9);
+  const put=(x,y,z)=>{const i=Math.floor((x-x0)/CHC),j=Math.floor((z-z0)/CHC);if(i<0||j<0||i>=nx||j>=nz)return;const k=j*nx+i;if(y>top[k])top[k]=y;};
+  for(let t=0;t+29<v.length;t+=30){const a=[v[t],v[t+1],v[t+2]],b=[v[t+10],v[t+11],v[t+12]],c=[v[t+20],v[t+21],v[t+22]];
+    const L=Math.max(Math.hypot(b[0]-a[0],b[2]-a[2]),Math.hypot(c[0]-a[0],c[2]-a[2]),Math.hypot(c[0]-b[0],c[2]-b[2])),N=clamp(Math.ceil(L/(CHC*.5)),1,60);
+    for(let i=0;i<=N;i++)for(let j=0;j<=N-i;j++){const u=i/N,w=j/N,q=1-u-w;put(a[0]*q+b[0]*u+c[0]*w,a[1]*q+b[1]*u+c[1]*w,a[2]*q+b[2]*u+c[2]*w);}}
+  if(V)for(const w of V.wheels){const r=w[3]||V.r;for(const sg of[-1,1])for(let x=sg*w[0]-V.w/2;x<=sg*w[0]+V.w/2;x+=CHC*.5)for(let z=w[2]-r;z<=w[2]+r;z+=CHC*.5)put(x,w[1]+Math.sqrt(Math.max(0,r*r-(z-w[2])**2)),z);}
+  if(n.kind===3&&n.model===0){const f=fanMesh().geo.v;let R=0;for(let i=0;i<f.length;i+=10)R=Math.max(R,Math.hypot(f[i],f[i+1]));
+    for(let x=-R;x<=R;x+=CHC*.5)for(let z=-7.15-.3;z<=-7.15+.3;z+=CHC*.5)put(x,5.2+Math.sqrt(Math.max(0,R*R-x*x)),z);}
+  return h={x0,z0,nx,nz,top};
+}
+/* does the aeroplane at pos (in lead seconds) run into one? returns the craft. With the points of its hull (pts) it is exact: the hull
+   against the craft's own outline; without them (the autopilot looking ahead) a generous box. */
+function craftHit(pos,lead,pad,pts){
   for(const n of craft.list){const K=CRAFT[n.kind],z=n.z-n.v*(lead||0),x=cx(z)+n.off;
-    if(Math.abs(pos[2]-z)>K.hl*K.s+(pad||0)+4||Math.abs(pos[0]-x)>K.hw*K.s+(pad||0)+11)continue;
-    if(pos[1]-6<n.y+K.top*K.s+(pad||0))return n;}
+    if(!pts){
+      if(Math.abs(pos[2]-z)>K.hl*K.s+(pad||0)+4||Math.abs(pos[0]-x)>K.hw*K.s+(pad||0)+11)continue;
+      if(pos[1]-6<n.y+K.top*K.s+(pad||0))return n;continue;}
+    let R=0;for(const p of pts){const d=Math.hypot(p[0]-pos[0],p[2]-pos[2]);if(d>R)R=d;}
+    if(Math.abs(pos[2]-z)>K.hl*K.s+9+R||Math.abs(pos[0]-x)>K.hw*K.s+9+R)continue;
+    const h=craftHF(n),c=Math.cos(n.h),s=Math.sin(n.h),sc=K.s;
+    for(const p of pts){const dx=p[0]-x,dz=p[2]-z,lx=(c*dx-s*dz)/sc,lz=(s*dx+c*dz)/sc,i=Math.floor((lx-h.x0)/CHC),j=Math.floor((lz-h.z0)/CHC);
+      if(i<0||j<0||i>=h.nx||j>=h.nz)continue;const t=h.top[j*h.nx+i];if(t>-1e8&&p[1]-n.y<t*sc+.1&&p[1]-n.y>-4)return n;}
+  }
   return null;
 }
 function craftBase(n){const K=CRAFT[n.kind];return mmul(trans(n.x,n.y,n.z),mmul(rotY(n.h),mmul(rotZ(n.roll),scaleM(K.s,K.s,K.s))));}
@@ -8264,7 +8294,7 @@ $('tutm-simple').addEventListener('click',()=>{tutMode='simple';tutRender();});$
    time went, and now and then it saves the last few minutes to the page's shared store so that the maker can read it later.
    Nothing here touches the game, and nothing is kept (or sent anywhere) without that store. */
 const PERF=(()=>{
-  const BUILD='v147',sid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const BUILD='v148',sid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const P={sid,rows:[],evs:[],fr:[],sec:{t:0,w:0,a:0,r:0,g:0,gn:0,rn:0,rmax:0,lt:0,ln:0},t0:performance.now(),next:performance.now()+1000,db:null,dirty:false,nextSave:performance.now()+15000,fails:0,modes:[],ext:null,q:null,on:false,pend:[],lastFlags:-1,lastMode:'',saves:0};
   try{P.ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');}catch(e){}
   const mi=m=>{let i=P.modes.indexOf(m);if(i<0){P.modes.push(m);i=P.modes.length-1;}return i;};
