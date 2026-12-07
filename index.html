@@ -6413,11 +6413,12 @@ function mixed(list,seed){const n=list.length/8|0;if(n<3)return list;let a=seed>
 
 /* ---------- the secret level: a canal through a dense city ---------- */
 const CITYFOG=[.70,.755,.83];
-const CANAL=105,QUAY=9.3;
+let CANAL=105;const QUAY=9.3; /* a touch screen gets a wider canal, set in setCity */
 /* an overpass: one or two columns in the canal, placed a little differently each time, and a gap either side wide enough for a wing */
 let EDGEMODE=false;
 function makeOverpass(z,R){
-  const cols=EDGEMODE?[-(CANAL-10),CANAL-10]:R()<.4?[(R()*2-1)*46]:[-(30+R()*22),30+R()*22],half=4.5,T=76,open=[];let a=-CANAL;
+  const wide=CANAL>105; /* on a touch screen: a wider canal and a single support under each overpass */
+  const cols=wide?(EDGEMODE?[(R()<.5?-1:1)*(CANAL-10)]:[(R()*2-1)*CANAL*.42]):EDGEMODE?[-(CANAL-10),CANAL-10]:R()<.4?[(R()*2-1)*46]:[-(30+R()*22),30+R()*22],half=4.5,T=76,open=[];let a=-CANAL;
   for(const u of cols){open.push({type:'flat',c:(a+u-half)/2,half:(u-half-a)/2,top:T,knee:0});a=u+half;}
   open.push({type:'flat',c:(a+CANAL)/2,half:(CANAL-a)/2,top:T,knee:0});
   return{z,cx:0,w:CANAL,open,piers:[],cols,colHalf:half,style:'overpass',T};
@@ -6765,7 +6766,7 @@ const widthScale=zr=>{const c=Math.floor(zr/3000);
   if(c!==wsCell){wsCell=c;if(wsMemo.has(c))wsA=wsMemo.get(c);else{const R=rng((Math.imul(c+91,2654435761)^SEED^0x7a1)>>>0);R();R();const u=R(),a=R(),b=R(),d=R();
     wsA=u>.55?null:{L:560+a*600,s:0,amp:.06+.08*d,b};if(wsA)wsA.s=c*3000+150+b*(2700-wsA.L);wsMemo.set(c,wsA);}}
   if(!wsA)return 1;const t=(zr-wsA.s)/wsA.L;if(t<=0||t>=1)return 1;const q=Math.sin(Math.PI*t);return 1+wsA.amp*q*q;};
-function halfBase(z,s){if(CITY)return 105;const zr=z-MZ,base=(112+14*Math.sin(zr/470+P[2])+8*Math.sin(zr/173+P[3]))*widthScale(zr)*riverPW,t=1-sstep(-680,160,zr);return base+((s>0?300:920)-base)*t*t;}
+function halfBase(z,s){if(CITY)return CANAL;const zr=z-MZ,base=(112+14*Math.sin(zr/470+P[2])+8*Math.sin(zr/173+P[3]))*widthScale(zr)*riverPW,t=1-sstep(-680,160,zr);return base+((s>0?300:920)-base)*t*t;}
 const coldSlot=k=>{const mid=MZ+SLOT0+k*SLOT+SLOT/2;return bioW(mid)[1]>.3||false;};
 function slotInfo(k){
   if(CITY)return null;
@@ -7076,7 +7077,7 @@ $('unlockall').addEventListener('click',()=>{audioStart();const ok=unlockAll();$
 /* debug page (temporary): pick a map and fly it; a map other than the lake's own forest is a scouting flight, not logged */
 let debugMap=0;
 for(let k=0;k<5;k++)$('map-'+k).addEventListener('click',()=>{audioStart();debugMap=k;for(let j=0;j<5;j++)$('map-'+j).setAttribute('aria-pressed',String(j===k));});
-function setCity(on){if(CITY===on)return;CITY=on;ALT_MAX=on?62:155;}
+function setCity(on){if(CITY===on)return;CITY=on;ALT_MAX=on?62:155;CANAL=on&&(window.FORCE_WIDE||matchMedia('(pointer: coarse)').matches)?150:105;}
 $('mapfly').addEventListener('click',()=>{audioStart();setCity(debugMap===4);setScout(debugMap);if(CITY){newCourse(SEED,MZ,false);}startFlight(menuIndex===1);});
 /* a locked aeroplane is shown black; on being unlocked its colours come up over a second */
 const UNLOCK_FADE=1000;
@@ -7967,16 +7968,16 @@ function cbMissile(dt){
 }
 function cbEnemyStep(dt){
   const e=CB.en;if(!e)return;e.t+=dt;
-  const ENT=4,tx0=Math.sin(ENT*.6+e.ph)*55;
+  const ENT=4,CK=CANAL/105,tx0=Math.sin(ENT*.6+e.ph)*55*CK;
   if(e.t<ENT){
     /* in over the rooftops from one side, upside down, rolling upright as it drops into the canal */
     const k=e.t/ENT,q=k*k*(3-2*k);
-    e.x=e.s*150*(1-q)+tx0*q;e.y=108-86*sstep(.3,.95,q);e.gap=440-130*q;
+    e.x=e.s*150*CK*(1-q)+tx0*q;e.y=108-86*sstep(.3,.95,q);e.gap=440-130*q;
     e.r=e.s*Math.PI*(1+q);e.h=-e.s*.5*(1-q)*(1-q);e.p=-.25*Math.sin(q*Math.PI);
   }else{
     e.off=(e.off||0)+((e.offT||0)-(e.off||0))*Math.min(1,dt*4);
     if(e.roll){e.roll.t+=dt;e.ra=e.s2*Math.PI*2*sstep(0,1.3,e.roll.t);if(e.roll.t>1.4){e.roll=null;e.ra=0;e.offT=0;}}
-    const want=clamp(Math.sin(e.t*.6+e.ph)*55+(e.off||0),-86,86);e.x+=(want-e.x)*Math.min(1,dt*(e.roll?4:1.5));
+    const want=clamp(Math.sin(e.t*.6+e.ph)*55*CK+(e.off||0),-86*CK,86*CK);e.x+=(want-e.x)*Math.min(1,dt*(e.roll?4:1.5));
     e.y+=(26+Math.sin(e.t*.8+e.ph)*8-e.y)*Math.min(1,dt*1.6);
     e.r+=(Math.PI*2*e.s+clamp((want-e.x)*.02,-.6,.6)-e.r)*Math.min(1,dt*3);e.h=clamp((want-e.x)*.002,-.2,.2);e.p=0;
     e.gap=Math.max(290,310-(e.t-ENT)*2);
@@ -7989,7 +7990,7 @@ function cbEnemyStep(dt){
 }
 function cbDropBomb(e,side,i){
   /* a burst covers 40 ft either side of its mark, and the marks of one drop all stay on the same half of the canal, so the other half is always clear */
-  const tf=1.7+i*.35,f=cbFwd(),tx=side*(46+Math.random()*38),tz=S.z+f[2]*S.speed*(tf+.3),y0=e.y-3;
+  const tf=1.7+i*.35,f=cbFwd(),tx=side*(46+Math.random()*38)*CANAL/105,tz=S.z+f[2]*S.speed*(tf+.3),y0=e.y-3;
   CB.bombs.push({x:e.x,y:y0,z:e.z,vx:(tx-e.x)/tf,vy:0,vz:(tz-e.z)/tf,g:2*(y0-.5)/(tf*tf),t:0,tf,tx,tz});
   cbNoise(.25,.2,900);
 }
@@ -8031,7 +8032,7 @@ function cbPm(dt){
   const d=Math.hypot(e.x-p.x,e.y-p.y,e.z-p.z);
   if(!p.cine&&d<150){p.cine=true;p.st='res';
     if(p.out==='flare'){const f=cbFwd();for(const sd of[-1,1])CB.flares.push({x:e.x,y:e.y-1,z:e.z-14,vx:sd*26,vy:-5,vz:-30,age:0,life:3,t:0});p.tgt=CB.flares[CB.flares.length-1];cbNoise(.35,.35,3500,'highpass');}
-    else if(p.out==='roll'){p.roll=true;e.roll={t:0};e.s2=Math.random()<.5?-1:1;e.offT=e.s2*46;}}
+    else if(p.out==='roll'){p.roll=true;e.roll={t:0};e.s2=Math.random()<.5?-1:1;e.offT=e.s2*46*CANAL/105;}}
   if(p.out==='flare'&&p.tgt&&Math.hypot(p.tgt.x-p.x,p.tgt.y-p.y,p.tgt.z-p.z)<30){cbBoom(p.tgt.x,p.tgt.y,p.tgt.z,true);p.tgt.age=p.tgt.life;CB.en.evaded=1;cbPmEnds('ENEMY FLARED','amber',p.tgt.x,p.tgt.y,p.tgt.z);return;}
   if(p.out==='hit'&&d<26){cbBoom(e.x,e.y,e.z,true);cbBoom(e.x,e.y+3,e.z,true);cbEnemyEnds('ENEMY JET DESTROYED','green',true);CB.cineHold={t:1.5,x:e.x,y:e.y,z:e.z,w:.8};CB.pm=null;return;}
   if(p.out==='roll'&&p.roll&&p.z>e.z+45){cbBoom(p.x,p.y,p.z,false);CB.en.evaded=1;cbPmEnds('ENEMY DODGED','amber',p.x,p.y,p.z);return;}
@@ -10448,8 +10449,8 @@ function frame(now){
   dt*=TS; /* a crash plays out in slow motion, close up, until the pilot chooses */
   const T0=performance.now();padPoll(T0);
   if(!S.paused){
-    const ap=CITY&&CB.phase==='enemy'&&(CB.pm||CB.cineHold||CB.cz>.03); /* the autopilot holds the jet straight while the missile cinematic plays */
-    const steer=ap?0:clamp((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)+touchSteer+padSteer,-1,1),climb=elevator(ap?0:clamp((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)+touchClimb+padClimb,-1,1));
+    const ap=CITY&&((CB.phase==='enemy'&&(CB.pm||CB.cineHold||CB.cz>.03))||(CB.phase==='missile'&&((CB.msl&&CB.msl.cine)||CB.cineHold||CB.cz>.03))); /* flaring or firing: the jet rolls level and flies straight down the canal */
+    const steer=ap?(S.sim?0:clamp((clamp(-(S.x-cx(S.z))*.006,-.14,.14)-S.heading)*3,-1,1)):clamp((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)+touchSteer+padSteer,-1,1),climb=elevator(ap?0:clamp((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)+touchClimb+padClimb,-1,1));
     const n=Math.ceil(dt/.017);for(let i=0;i<n;i++)tick(dt/n,steer,climb);
     streamChunks(S.z,1,3);
   }
