@@ -166,6 +166,9 @@ canvas{display:block;width:100%;height:100%;outline:none}
 #tutnext{color:#fbf5e2;background:var(--pen)}
 @media (max-width:480px){#tutorial{padding-left:42px;padding-right:10px}#tutorial h2{font-size:27px}#tuttext{font-size:18px}}
 @media (max-height:600px){#tutorial{max-height:94vh;max-height:94dvh;padding-top:7px;padding-bottom:6px}#tutorial h2{font-size:24px;margin:0 0 3px}#tuttext{font-size:17px}}
+#abouttext .learnrow{display:flex;justify-content:center;margin:16px 0 6px}
+#abouttext #aboutlearn{display:block;width:min(100%,360px);font:700 32px/1 var(--hand);padding:12px 22px 14px;color:var(--leaf);background:var(--pen);box-shadow:0 3px 0 rgba(20,28,60,.45)}
+#abouttext #aboutlearn:hover{background:#2a3d7a}
 #aboutlearn{font:700 22px/1 var(--hand);padding:5px 18px 7px;cursor:pointer;color:var(--pen);background:transparent;border:2px solid var(--pen);border-radius:48% 6px 45% 7px/9px 42% 7px 46%}
 #aboutlearn:focus-visible{outline:3px solid var(--cub);outline-offset:3px}
 #about footer .btns{display:flex;gap:10px;order:3}
@@ -428,6 +431,12 @@ canvas{display:block;width:100%;height:100%;outline:none}
 @keyframes splat{0%,50%{opacity:0;transform:scale(.2)}68%{opacity:.95;transform:scale(1)}90%{opacity:.9}100%{opacity:0}}
 @keyframes cantext{0%,18%{opacity:0;transform:translateY(10px)}34%,86%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#canpop svg,#canpop .splat{animation:none}#canpop .splat{display:none}#canpop svg{opacity:1}}
+/* a quick can, popped right over the achievement that was clicked: one for each click, all at once if need be */
+.canquick{position:fixed;z-index:120;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;transform:translate(-50%,-50%)}
+.canquick svg{width:64px;height:auto;filter:drop-shadow(0 4px 6px rgba(20,30,40,.4));animation:canpop .75s cubic-bezier(.3,1.4,.5,1) both;transform-origin:50% 90%}
+.canquick .splat{position:absolute;width:50px;height:18px;top:52px;border-radius:50%;background:#f2c230;opacity:0;animation:splat .75s ease-out both}
+.canquick b{font:700 19px/1 var(--hand);color:#fff7ea;background:rgba(20,40,60,.9);padding:3px 10px 5px;border-radius:14px;white-space:nowrap;box-shadow:0 3px 8px rgba(10,20,30,.4);animation:cantext .75s ease both}
+@media (prefers-reduced-motion:reduce){.canquick svg,.canquick b{animation:none}.canquick .splat{display:none}}
 #award{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;gap:9px;width:max-content;max-width:min(290px,calc(100% - 28px));padding:7px 14px 8px 8px;pointer-events:none;color:var(--pen);background:var(--grain),var(--leaf);border-radius:3px 9px 4px 8px;box-shadow:0 3px 0 #bfae86,0 10px 30px rgba(10,28,28,.45);text-shadow:none;animation:slip 3.2s ease both}
 #award svg{flex:none;width:82px;height:41px;color:#1f4a99;animation:thump 3.2s ease both}
 #award p{margin:0;min-width:0;display:flex;flex-direction:column;gap:2px;animation:named 3.2s ease both}
@@ -511,7 +520,19 @@ body.paused #follow,body.paused #soft,body.paused #warn,body.paused #pops,body.p
 #bayback{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);pointer-events:auto;cursor:pointer;font:600 12px/1 var(--print);letter-spacing:.12em;text-transform:uppercase;color:#f2e9d0;background:var(--pen);border:0;border-radius:4px;padding:9px 12px}
 #bayinfo{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#fbfcf7;text-shadow:0 1px 3px rgba(12,30,30,.95),0 0 14px rgba(12,30,30,.85)}
 #baymode{font:italic 400 17px/1.2 var(--serif)}
-#baypurse{font:500 15px/1.2 var(--serif)}#baypurse .printed{color:#fbfcf7;font-size:10px;letter-spacing:.14em}#baypurse b{font-weight:600}
+#baypurse{font:500 15px/1.2 var(--serif)}#baypurse .printed{color:#fbfcf7;font-size:10px;letter-spacing:.14em}#baypurse{display:flex;gap:16px;align-items:flex-start;margin-top:4px}
+/* each: the icon and the count side by side, the label under them */
+#baypurse .purse{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:center;column-gap:6px;row-gap:1px}
+#baypurse b{font:600 24px/1 var(--serif)}
+#baypurse .lbl{grid-column:1 / -1;font:600 10px/1.2 var(--print);letter-spacing:.14em;text-transform:uppercase;color:#fbfcf7;white-space:nowrap}
+#baypurse .coin{width:54px;height:32px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+#baypurse .pcan{width:32px;height:32px;color:#fbfcf7;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#baypurse .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#bay #pctiernote{display:block;margin:0 auto 2px;font:italic 400 14px/1.2 var(--serif);color:#ffe9a0;text-shadow:0 1px 3px rgba(12,30,30,.95)}
+#bay #pctiernote[hidden]{display:none}
+/* the tier, on a small banner over the aeroplane's name */
+#bay #pctier{display:inline-block;margin:0 auto 2px;padding:3px 16px 4px;font:700 11px/1 var(--print);letter-spacing:.2em;text-transform:uppercase;color:#1d2a29;text-shadow:none;
+  background:var(--tierc,#f2b705);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #bay #planecard{position:relative;left:auto;top:auto;width:100%;max-width:440px;opacity:1;transform:none!important;gap:0}
 #bay #planecard:not(.on){opacity:0;pointer-events:none}
 #bay #planecard.on{opacity:1}
@@ -618,9 +639,9 @@ body.pad button:focus,body.pad [role=tab]:focus{outline:3px solid var(--cub);out
 <div id="pops" aria-live="polite"><div id="callout"><div class="line1"><b id="mult">&#215;1</b><span id="cwords"><span id="cname"></span><b id="cpts"></b></span></div><span id="chain"><i id="chainfill"></i></span><span id="pot"></span><span id="pips" aria-hidden="true"></span></div></div>
 <div id="bay" hidden>
 <button id="bayback" type="button">&#8249; Back</button>
-<div id="bayinfo"><span id="baymode"></span><span id="baypurse"><span class="printed">coins</span> <b id="coins">0</b></span></div>
+<div id="bayinfo"><span id="baymode"></span><span id="baypurse"><span class="purse" title="Plane coins"><svg class="coin" viewBox="0 0 40 24" aria-hidden="true"><defs><radialGradient id="coingold" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#f2b705"/><stop offset="1" stop-color="#9a6a00"/></radialGradient></defs><path d="M13 11C9 7 4 6 0 6.500c2 1.600 4 2.300 6.500 2.600-2 0-3.600.2-5 .6 2 1.400 4.300 2 7 1.800-1.300.3-2.300.7-3 1.200 2.300.8 4.500.5 6.500-.4z" fill="#f6d35a" stroke="#8a5d00" stroke-width=".6"/><path transform="matrix(-1 0 0 1 40 0)" d="M13 11C9 7 4 6 0 6.500c2 1.600 4 2.300 6.500 2.600-2 0-3.600.2-5 .6 2 1.400 4.300 2 7 1.800-1.300.3-2.300.7-3 1.200 2.300.8 4.500.5 6.500-.4z" fill="#f6d35a" stroke="#8a5d00" stroke-width=".6"/><circle cx="20" cy="12" r="8.6" fill="url(#coingold)" stroke="#8a5d00" stroke-width="1"/><circle cx="20" cy="12" r="6.4" fill="none" stroke="#b07c00" stroke-width=".8"/><path d="M20 7.600l1.300 2.900 3.100.3-2.300 2.100.7 3.100-2.800-1.600-2.800 1.600.7-3.100-2.300-2.100 3.100-.3z" fill="#a87100"/></svg><b id="coins">0</b><span class="lbl">Plane coins</span></span><span class="purse" title="Paint cans"><svg class="pcan" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c0-6 11-6 11 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h13v11.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 20.500z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9.5h13V12h-3v2.500a1.300 1.300 0 0 1-2.600 0V12H3z" fill="currentColor"/><path d="M21.500 2.500l-3 8.500" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 10.500l3.200 1.100-1 3c-1.400 1.600-2.800 1.800-4 1.300.9-1 .9-2.400 1.8-5.400z" fill="currentColor"/></svg><b id="baycans">0</b><span class="lbl">Paint cans</span></span></span></div>
 <div id="bayfacts"><span class="maker" id="pcmaker"></span><span class="first" id="pcfirst"></span></div>
-<div id="planecard"><span class="rowline"><span class="mrow"><button type="button" id="planeprev" aria-label="Previous aircraft">&lsaquo;</button><span class="model" id="planename" aria-live="polite"></span><button type="button" id="planenext" aria-label="Next aircraft">&rsaquo;</button><button type="button" id="unlock" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1.5a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button></span></span>
+<div id="planecard"><span id="pctier"></span><span id="pctiernote"></span><span class="rowline"><span class="mrow"><button type="button" id="planeprev" aria-label="Previous aircraft">&lsaquo;</button><span class="model" id="planename" aria-live="polite"></span><button type="button" id="planenext" aria-label="Next aircraft">&rsaquo;</button><button type="button" id="unlock" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1.5a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button></span></span>
 <span class="buy"><span id="lockhint" aria-live="polite"></span><span id="opened" role="status" hidden>Unlocked</span></span>
 <span id="pcpaint" hidden><span class="pill"><button type="button" id="paintprev" aria-label="Previous paint scheme">&lsaquo;</button><span class="coat"><span id="paintname" aria-live="polite"></span><small>paint <span id="paintcount"></span></small></span><button type="button" id="paintnext" aria-label="Next paint scheme">&rsaquo;</button><button type="button" id="paintunlock" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1.5a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button></span></span>
 <button id="start" type="button">Fly</button>
@@ -633,18 +654,14 @@ body.pad button:focus,body.pad [role=tab]:focus{outline:3px solid var(--cub);out
     <section id="about" class="leaf ruled" role="dialog" aria-labelledby="about-title" hidden>
       <header><div class="printed">About this Game</div><h2 id="about-title">Welcome to River Runner!</h2></header>
       <div id="abouttext" tabindex="0">
-        <p><i>The backcountry is calling!</i></p>
-        <h3 class="printed">Game Modes</h3>
-        <p><b>Relaxing</b> - Follow the river. No rules, no points, just see how far you go.</p>
-        <p><b>Arcade</b> - Proximity flying, water skiing, and aerobatics (in Simulation mode) earn points in a skill chain. Bank those points by letting the cooldown meter run out.</p>
-        <h3 class="printed">Controls and Gameplay</h3>
-        <p>You can change controls at any time in the options. I recommend &quot;Simple&quot; for players who are new to aircraft related games. &quot;Simulation&quot; controls allow full six axis control and can be challenging.</p>
-        <p>You can change the camera style in Relaxing mode for a new experience!</p>
-        <h3 class="printed">Progression</h3>
-        <p>Every nautical mile that you fly is logged in your logbook. Every 3 nautical miles that you have flown will earn you one pilot coin. These coins can then be used to unlock new planes from the main menu.</p>
-        <p>The logbook contains a list of achievements. Some achievements must be completed in a single flight, while some can be done over time. When you unlock an achievement, you will earn a new can of paint. You can use these to give your plane a new paint job!</p>
+        <p><i>The back country is calling!</i></p>
+        <p>Have a relaxing flight along the river, or see how many points you can score for proximity flying!</p>
+        <p>Simple controls are recommended for players new to aviation games. Simulation controls will give full control of the airplane to the player.</p>
+        <p>Progression is tracked while you fly. Your total distance flown will earn coins to unlock planes! Higher tier planes are faster and more maneuverable, and can earn you higher score chains in Arcade mode!</p>
+        <p>Achievements will unlock paint cans that you can use to change the look of your aircraft!</p>
+        <p class="learnrow"><button id="aboutlearn" type="button">Play the Tutorial</button></p>
       </div>
-      <footer><p id="signature">Vibe Coded w Love By D. Graves</p><span class="btns"><button id="aboutlearn" type="button">Tutorial</button><button id="aboutclose" type="button">Close</button></span></footer>
+      <footer><p id="signature">Vibe Coded w/ Love by David G.</p><span class="btns"><button id="aboutclose" type="button">Close</button></span></footer>
     </section>
     <section id="tutorial" class="leaf ruled" role="dialog" aria-labelledby="tut-title" hidden>
       <header><div class="printed"><span>Tutorial</span><span id="tutpg">1 of 3</span></div><h2 id="tut-title">Simple Controls</h2></header>
@@ -733,11 +750,11 @@ body.pad button:focus,body.pad [role=tab]:focus{outline:3px solid var(--cub);out
             <div><dt class="printed">NM flown</dt><dd id="log-nm">0.00</dd></div>
             <div><dt class="printed">Arcade high score</dt><dd id="log-score">0</dd></div>
             <div><dt class="printed">All-time banked score</dt><dd id="log-banked">0</dd></div>
-            <div><dt class="printed">Plane coins</dt><dd><span id="log-coins">0</span><small id="log-next"></small></dd></div>
-            <div><dt class="printed">Paint cans</dt><dd><span id="log-cans">0</span><small id="log-cannext"></small></dd></div>
+            <div><dt class="printed">Highest skill chain banked</dt><dd><span id="log-chain">0</span><small id="log-chainlinks"></small></dd></div>
+            <div><dt class="printed">Favorite plane</dt><dd><span id="log-fav">&#8211;</span><small id="log-favnm"></small></dd></div>
             <div><dt class="printed">Hours flown</dt><dd><span id="log-hours">0.0</span><small id="log-mins">0 min</small></dd></div>
           </dl>
-          <aside class="info" aria-label="How paint cans are earned"><svg class="can" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c0-6 11-6 11 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h13v11.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 20.500z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9.5h13V12h-3v2.500a1.300 1.300 0 0 1-2.600 0V12H3z" fill="currentColor"/><path d="M21.500 2.500l-3 8.500" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 10.500l3.200 1.100-1 3c-1.400 1.600-2.800 1.800-4 1.300.9-1 .9-2.400 1.8-5.400z" fill="currentColor"/></svg><p>Collect an achievement in the book to earn a <b>paint can</b> and brush. Each unlocks one paint scheme on an unlocked plane. Used: <span id="log-used">0</span></p></aside>
+          <aside class="info" aria-label="How paint cans are earned"><svg class="can" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c0-6 11-6 11 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h13v11.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 20.500z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9.5h13V12h-3v2.500a1.300 1.300 0 0 1-2.600 0V12H3z" fill="currentColor"/><path d="M21.500 2.500l-3 8.500" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 10.500l3.200 1.100-1 3c-1.400 1.600-2.800 1.800-4 1.300.9-1 .9-2.400 1.8-5.400z" fill="currentColor"/></svg><p>Collect an achievement in the book to earn a <b>paint can</b> and brush. Each unlocks one paint scheme on an unlocked plane.</p></aside>
           <p class="note">NM and hours counted since <span id="logsince"></span></p>
         </section>
       </div>
@@ -783,7 +800,7 @@ body.pad button:focus,body.pad [role=tab]:focus{outline:3px solid var(--cub);out
   <div class="slip leaf tape"><p class="big" id="asktitle"></p><p id="asktext">Their logbook and progress will be permanently erased.</p>
     <div class="answers"><button id="keep" type="button">Keep</button><button id="erase" type="button">Delete</button></div></div>
 </div>
-<div id="canpop" role="status" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><g class="canbody"><path d="M24 34L30 88Q50 95 70 88L76 34Z" fill="#c9ccd1" stroke="#4a4f57" stroke-width="3"/><rect x="21" y="27" width="58" height="10" rx="4" fill="#9aa0a8" stroke="#4a4f57" stroke-width="3"/><path d="M25 28Q50 -8 75 28" fill="none" stroke="#4a4f57" stroke-width="3"/><rect x="34" y="50" width="32" height="22" rx="3" fill="#2f6fd8"/><path d="M26 33Q50 25 74 33" fill="#f2c230" stroke="#4a4f57" stroke-width="1.5"/></g><path class="drip" d="M76 36q8 7 8 17q0 7-5 7q-5 0-3-9z" fill="#f2c230"/></svg><i class="splat"></i><b>+1 paint can</b></div>
+<div id="canlive" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div><div id="canpop" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><g class="canbody"><path d="M24 34L30 88Q50 95 70 88L76 34Z" fill="#c9ccd1" stroke="#4a4f57" stroke-width="3"/><rect x="21" y="27" width="58" height="10" rx="4" fill="#9aa0a8" stroke="#4a4f57" stroke-width="3"/><path d="M25 28Q50 -8 75 28" fill="none" stroke="#4a4f57" stroke-width="3"/><rect x="34" y="50" width="32" height="22" rx="3" fill="#2f6fd8"/><path d="M26 33Q50 25 74 33" fill="#f2c230" stroke="#4a4f57" stroke-width="1.5"/></g><path class="drip" d="M76 36q8 7 8 17q0 7-5 7q-5 0-3-9z" fill="#f2c230"/></svg><i class="splat"></i><b>+1 paint can</b></div>
 <div id="award" role="status" hidden><svg viewBox="0 0 200 100" aria-hidden="true"><use href="#wingstamp"/></svg><p><span class="printed">Achievement unlocked</span><b id="awardname"></b></p></div>
 <button id="pausebtn" type="button" aria-label="Pause flight" title="Pause (Esc or P)" hidden><svg viewBox="0 0 56 46" aria-hidden="true"><path d="M3 9q0-5 5-5h13q3 0 4.500 3l1.500 3h22q4 0 4 4v26q0 4-4 4H7q-4 0-4-4z" fill="#a8854f"/><path d="M12 11h34l2 8H10z" fill="#f2e9d0"/><rect x="3" y="15" width="50" height="29" rx="3.500" fill="#c6a269" stroke="#8a6a38" stroke-width="1"/><rect x="16" y="20" width="24" height="19" rx="1.500" fill="#f2e9d0"/><path d="M22.500 24h4v11h-4zM29.500 24h4v11h-4z" fill="#1c2c5e"/></svg></button>
 <button id="gearbtn" type="button" aria-label="Landing gear" aria-pressed="false" hidden><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="19" r="8.500" fill="#2a2a2e" stroke="#111" stroke-width="1"/><circle cx="15" cy="19" r="3.500" fill="#c6a269"/><path d="M15 2v7.500M9 3.500h12" stroke="#1c2c5e" stroke-width="2.200" stroke-linecap="round" fill="none"/></svg><span>Gear</span><i></i></button>
@@ -2351,6 +2368,676 @@ function MUSTANGREAL(L){
   if(L.decor)L.decor(g,{P,FT,fin:(poly,col)=>fill(poly,col,finTile),stab:(poly,col)=>fill(poly,col,stabTile),finTile,stabTile,FIN:FINO,RUDDER:RUDO,STAB:STABO});
   return{body:mesh(g),gearParts:[{mesh:mesh(RG_),pivot:P(5.0,4.28,10.9),axis:2,ang:-1.75},{mesh:mesh(LG_),pivot:P(-5.0,4.28,10.9),axis:2,ang:1.75},{mesh:mesh(NG_),pivot:P(0,5.45,29.4),axis:0,ang:-1.55}],prop:mesh(pg),hub,radius:RB,wheelZ:Z0-10.07*FT,track:5.92*FT};
 }
+/* Republic P-47D Thunderbolt (razorback), drawn from a published three-view: 40 ft 9 in span, 36 ft 1 in long, a deep oval cowling round the
+   R-2800 with its chin intakes, a framed sliding canopy that runs back into the high narrow spine of the razorback, a semi-elliptical wing
+   with 4 degrees and more of dihedral and four guns in each, a four-blade Curtiss Electric propeller of 12 ft 2 in, and long main legs.
+   The tables below are read straight off the drawing in its own pixels (about 23.2 to the foot) and turned into feet as they are used:
+   x across, h above the ground (as the aeroplane stands in level flight), s aft from the spinner tip. */
+function P47REAL(L){
+  L=L||{};
+  const KP=36.15/838,SX=p=>(p-17)*KP,HY=p=>(336-p)*KP,UX=p=>p*KP;
+  const SW=SX(215),FT=.9,Z0=3.15+SW*FT,YO=-5.07,P=(x,h,s)=>[x*FT,h*FT+YO,Z0-s*FT],inv=p=>[p[0]/FT,(p[1]-YO)/FT,(Z0-p[2])/FT];
+  const OD=L.upper||[.235,.245,.095],NG=L.under||[.40,.42,.43],K=[.035,.035,.04],W=[.90,.90,.87],Y=[.93,.70,.04];
+  const NOSE=L.nose||null,TAIL=L.tail||null,RUD=L.rudder||TAIL,STABC=L.stab||TAIL,FRAME=L.frame||OD,PTIP=L.propTip||Y,HUBC=L.spinner||null;
+  const GLASS=[.12,.20,.23],DK=[.07,.07,.08],AL=[.66,.68,.69],TIREC=[.055,.055,.06],ENG=[.22,.22,.24];
+  const g=new Geo(),LG_=new Geo(),RG_=new Geo(),NG_=new Geo(),mulc=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
+  let gg=NG_; /* the gear is kept in three pieces so each can swing about its own hinge */
+  const both=f=>{f(1);f(-1);};
+  function spl(T,s){const n=T.length;if(s<=T[0][0])return T[0][1];if(s>=T[n-1][0])return T[n-1][1];let i=0;while(T[i+1][0]<s)i++;
+    const a=T[i],b=T[i+1],h=b[0]-a[0],t=(s-a[0])/h,m0=i>0?(b[1]-T[i-1][1])/(b[0]-T[i-1][0]):(b[1]-a[1])/h,m1=i<n-2?(T[i+2][1]-a[1])/(T[i+2][0]-a[0]):(b[1]-a[1])/h;
+    const t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*m0+(-2*t3+3*t2)*b[1]+(t3-t2)*h*m1;}
+  const lin=(T,s)=>{const n=T.length;if(s<=T[0][0])return T[0][1];if(s>=T[n-1][0])return T[n-1][1];let i=0;while(T[i+1][0]<s)i++;return lerp(T[i][1],T[i+1][1],(s-T[i][0])/(T[i+1][0]-T[i][0]));};
+  function skin(R,col,mat,tg){tg=tg||g;
+    const n=R.length,N=R[0].length,cen=R.map(r=>{const c=[0,0,0];for(const p of r){c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];}return[c[0]/N,c[1]/N,c[2]/N];});
+    const nm=R.map((r,i)=>r.map((p,j)=>{
+      const u=sub(r[(j+1)%N],r[(j+N-1)%N]),v=sub(R[Math.min(i+1,n-1)][j],R[Math.max(i-1,0)][j]);let w=cross(u,v);
+      if(Math.hypot(w[0],w[1],w[2])<1e-9)w=sub(p,cen[i]);if(Math.hypot(w[0],w[1],w[2])<1e-9)w=[0,1,0];
+      w=norm(w);if(dot(w,sub(p,cen[i]))<0)w=mul(w,-1);return w;}));
+    const T3=(p,q,r,np,nq,nr,c)=>{const gn=cross(sub(q,p),sub(r,p)),sn=add(add(np,nq),nr);if(dot(gn,sn)<0){tg.vert(p,np,c,mat);tg.vert(r,nr,c,mat);tg.vert(q,nq,c,mat);}else{tg.vert(p,np,c,mat);tg.vert(q,nq,c,mat);tg.vert(r,nr,c,mat);}};
+    for(let i=0;i<n-1;i++)for(let j=0;j<N;j++){const k=(j+1)%N,c=col(i,j),a=R[i][j],b=R[i][k],d=R[i+1][k],e=R[i+1][j];
+      T3(a,b,d,nm[i][j],nm[i][k],nm[i+1][k],c);T3(a,d,e,nm[i][j],nm[i+1][k],nm[i+1][j],c);}
+  }
+  /* a superellipse ring, with its own roundness above and below the middle (the razorback's spine is a narrow ridge) */
+  const oval=(cx,cy,s,wx,up,dn,eu,ed,N)=>{const o=[];for(let j=0;j<N;j++){const a=j/N*Math.PI*2,c=Math.cos(a),sn=Math.sin(a),e=sn>0?eu:ed,
+      x=cx+wx*Math.sign(c)*Math.pow(Math.abs(c),2/e),y=cy+(sn>0?up:dn)*Math.sign(sn)*Math.pow(Math.abs(sn),2/e);o.push(P(x,y,s));}return o;};
+  const px=T=>T.map(([a,b])=>[SX(a),HY(b)]),pw=T=>T.map(([a,b])=>[SX(a),UX(b)]);
+  /* the paint. A scheme may give a cowl colour (nose, back to noseTo), white recognition bands (bands), invasion stripes,
+     an anti-glare panel, a coloured tail and rudder; the rest is the upper colour over the under colour */
+  const COWL=SX(176),inv_=L.invasion;
+  const camo=L.camo?(x,h,s)=>{const z=-s,a=Math.sin(x*.62+z*.38+1.3)+Math.sin(z*.57-x*.31+h*.45)+.55*Math.sin(x*1.5+z*1.1+.7);return a>.75?L.camo:OD;}:()=>OD; /* Medium Green blotches broken over the olive drab */
+  const band=(v,from,w)=>{const i=Math.floor((v-from)/w);return inv_&&i>=0&&i<5?(i%2?K:W):null;};
+  const noseTo=L.noseTo!=null?SX(L.noseTo):COWL;
+  /* ============ the fuselage: top, bottom and half width at every station, read off the side and plan views ============ */
+  const HT=px([[66,134],[70,129],[80,123],[90,119],[100,117],[120,115],[140,112],[160,110],[176,108],[200,107.5],[260,107],[285,106.5],[298,97],[312,84],[330,80],[380,78.5],[415,78],[440,79.5],[470,84],[520,92],[560,99],[600,105],[640,112],[700,121],[750,129],[795,136]]);
+  const HB=px([[66,234],[70,238],[80,246],[90,250],[100,251],[120,253],[140,255],[160,258],[180,259.5],[200,260],[280,259],[320,258],[360,256],[400,253],[440,250],[480,247],[520,243],[555,238],[575,234],[600,229],[620,225],[640,221],[670,217],[700,212],[720,207],[740,202],[760,196],[780,191],[795,188]]);
+  const HW=pw([[66,40],[70,42],[80,47],[90,49],[100,50.5],[120,52],[200,52],[300,52],[430,52],[440,51],[470,50],[500,48],[550,43],[600,38],[650,31],[700,25],[740,18],[770,12],[795,8]]);
+  const EU=s=>lerp(2.3,1.45,sstep(SX(250),SX(330),s)),ED=2.5,FN=30;
+  const S0=SX(66),S1=SX(795),fs=[];for(let s=S0;s<S1;s+=s<SX(120)?.25:s<SX(330)?.5:.7)fs.push(+s.toFixed(3));fs.push(S1);
+  const fz=s=>{const t=spl(HT,s),b=spl(HB,s);return{t,b,cy:(t+b)/2,up:(t-b)/2,w:spl(HW,s),eu:EU(s)};};
+  const sideX=(s,h)=>{const f=fz(s),q=clamp((h-f.cy)/f.up,-.999,.999),e=q>0?f.eu:ED;return f.w*Math.pow(1-Math.pow(Math.abs(q),e),1/e);};
+  const FR=fs.map(s=>{const f=fz(s);return oval(0,f.cy,s,f.w,f.up,f.up,f.eu,ED,FN);});
+  const fusCol=(s,sn,p)=>{
+    const bd=band(s,SX(600),.85);if(bd)return bd;
+    if(L.bands&&L.bands.some(([a,b])=>s>=SX(a)&&s<SX(b)))return L.bandCol||W;
+    if(s<noseTo&&NOSE){if(L.checks&&s<SX(L.checks)){const k=Math.floor(Math.atan2(p[0],p[1]-fz(s).cy)/(Math.PI/6)+6)+Math.floor((s-S0)/.55);return k%2?NOSE:L.checkCol||W;}return NOSE;}
+    if(L.cowlRing&&s>=SX(L.cowlRing[1])&&s<SX(L.cowlRing[2]))return L.cowlRing[0];
+    if(sn<-.35)return NG;
+    if(L.antiglare&&sn>.55&&s>COWL-1.5&&s<SX(300))return L.antiglare;
+    if(TAIL&&L.tailFus&&s>SX(L.tailFrom||700))return TAIL;
+    return camo(p[0],p[1],s);};
+  skin(FR,(i,j)=>{const s=(fs[i]+fs[i+1])/2,sn=Math.sin((j+.5)/FN*Math.PI*2);return fusCol(s,sn,inv(FR[i][j]));},6);
+  /* the cowling's mouth: a dark ring round the engine, the face of the R-2800 behind it, and the chin intakes split by a vane */
+  {const f=fz(S0),c=P(0,f.cy,S0),ring=FR[0];
+   for(let j=0;j<FN;j++){const a=ring[j],b=ring[(j+1)%FN],a2=[c[0]+(a[0]-c[0])*.86,c[1]+(a[1]-c[1])*.86,a[2]-.05],b2=[c[0]+(b[0]-c[0])*.86,c[1]+(b[1]-c[1])*.86,b[2]-.05];
+     g.quad(a,b,b2,a2,NOSE||OD,6);}
+   g.tube(P(0,f.cy,S0+.08),P(0,f.cy,S0+.35),f.w*.86*FT,f.w*.84*FT,24,DK,6,true);
+   g.tube(P(0,f.cy+.35,S0+.36),P(0,f.cy+.35,S0+.5),f.w*.7*FT,f.w*.68*FT,20,ENG,6,true);
+   g.box(0,(f.cy-f.up*.55)*FT+YO,Z0-(S0+.2)*FT,f.w*1.5*FT,.08,.3,NOSE||OD,6);}
+  /* the turbo exhaust hood under the belly and the intercooler doors on each side */
+  {const bs=[572,580,592,604,612].map(SX),rr=bs.map((s,i)=>{const b=spl(HB,s),dep=[0,.33,.4,.35,0][i]*1.0,w=UX(13)*[.6,1,1,.95,.6][i];return oval(0,b+.05-dep/2,s,w,dep/2+.1,dep/2+.1,2.4,2.4,16);});
+   skin(rr,()=>NG,6);}
+  both(sx=>{const pt=(a,b)=>{const s=SX(a),h=HY(b);return P(sx*(sideX(s,h)+.02),h,s);};g.quad(pt(526,157),pt(560,157),pt(560,190),pt(526,190),mulc(L.under&&!L.metal?OD:NG,.7),0);});
+  /* ================================================= the framed canopy and the razorback ================================================= */
+  {const CT=px([[287,106.5],[300,92],[312,78],[330,75.5],[360,74.5],[390,75],[415,76],[430,88],[445,102],[457,113]]);
+   const CWt=pw([[287,4],[293,14],[300,22],[315,29],[330,31],[392,31],[420,30],[457,28]]),SILL=HY(115);
+   const ca=SX(287),cb=SX(457),cs=[];for(let s=ca;s<cb;s+=s<SX(320)?.2:.45)cs.push(+s.toFixed(3));cs.push(cb);
+   const cw=s=>Math.max(spl(CWt,s),Math.min(sideX(s,SILL)+.05,UX(40)));
+   const ring=(s,N)=>{const top=Math.max(spl(CT,s),SILL+.05);return oval(0,SILL,s,cw(s),top-SILL,.35,2.3,2.3,N||24);};
+   skin(cs.map(s=>ring(s)),()=>GLASS,6);
+   const arch=(s,r)=>{const R=ring(s,24);for(let j=0;j<12;j++)g.tube(R[j],R[j+1],r*FT,r*FT,4,FRAME,6);};
+   /* the windscreen: its bow frame, centre post and side posts; the hood's bows; the rails along the sills and over the top */
+   for(const a of[312,331,365,392])arch(SX(a),.045);
+   g.tube(P(0,HY(106.5),SX(287)),P(0,HY(78),SX(312)),.05*FT,.05*FT,5,FRAME,6);
+   both(sx=>{g.tube(P(sx*cw(SX(290))*.95,HY(107),SX(290)),P(sx*cw(SX(312))*.55,HY(79),SX(312)),.05*FT,.05*FT,5,FRAME,6);
+     for(let a=290;a<455;a+=10){const s=SX(a),s2=SX(Math.min(457,a+10));g.tube(P(sx*cw(s),SILL+.02,s),P(sx*cw(s2),SILL+.02,s2),.06*FT,.06*FT,4,FRAME,6);}
+     /* the rear quarter window's sloping frame, where the glass meets the spine */
+     g.tube(P(sx*cw(SX(415))*.5,HY(77),SX(415)),P(sx*cw(SX(457))*.95,HY(114),SX(457)),.05*FT,.05*FT,5,FRAME,6);
+     for(const a of[331,365,392])g.tube(P(sx*cw(SX(a))*.62,HY(75),SX(a)),P(sx*cw(SX(a+(a<392?34:23)))*.62,HY(76),SX(a+(a<392?34:23))),.035*FT,.035*FT,4,FRAME,6);});
+   g.tube(P(0,HY(74),SX(312)),P(0,HY(75.5),SX(415)),.04*FT,.04*FT,4,FRAME,6);}
+  /* the radio mast, raked forward on the spine behind the canopy */
+  {const a=P(0,HY(92),SX(507)),b=P(0,HY(40),SX(480));g.tube(a,b,.09*FT,.035*FT,6,L.mast||OD,6);}
+  /* ============================================ the wing: semi-elliptical plan, thick at the root, 5 degrees of dihedral ============================================ */
+  const HS=UX(473),X0=UX(52),TD=Math.tan(5*Math.PI/180),WY0=HY(208);
+  const LEt=([[0,199],[70,199],[238,203],[334,205],[406,207],[430,210],[442,214],[454,219],[462,226],[468,236],[471.5,246],[473,252]]).map(([u,x])=>[UX(u),SX(x)]);
+  const TEt=([[0,447],[46,445],[52,440],[58,428],[64,420],[71,415],[94,413],[118,411],[142,409],[166,406],[190,402],[214,398],[238,394],[262,388],[286,382],[310,375],[334,366],[358,357],[382,346],[406,333],[430,318],[442,308],[454,295],[462,283],[468,270],[471.5,259],[473,252]]).map(([u,x])=>[UX(u),SX(x)]); /* [span, s] */
+  const leAt=x=>lin(LEt,Math.abs(x)),teAt=x=>lin(TEt,Math.abs(x));
+  const chordAt=x=>Math.max(.04,teAt(x)-leAt(x)),wyAt=x=>WY0+Math.max(0,Math.abs(x)-X0)*TD,tAt=x=>lerp(.15,.093,clamp((Math.abs(x)-X0)/(HS-X0),0,1));
+  const NA=24,xcs=[];for(let i=0;i<=NA;i++)xcs.push((1-Math.cos(i/NA*Math.PI))/2);
+  const SEC=[[0,0],[.0125,.26],[.025,.36],[.05,.5],[.1,.68],[.2,.88],[.3,.98],[.35,1],[.4,.99],[.5,.94],[.6,.84],[.7,.69],[.8,.5],[.9,.28],[1,.03]];
+  const yt=(t,xc)=>.5*t*lin(SEC,xc),yc=(m,xc)=>xc<.35?m/.1225*(2*.35*xc-xc*xc):m/.4225*((1-2*.35)+2*.35*xc-xc*xc);
+  const tipK=x=>{const ch=chordAt(x);return clamp(ch/2.2,.25,1);}; /* the section thins with the rounding of the tip */
+  const wp=(x,xc,up,lift)=>{const c=chordAt(x),y=yc(.018,xc)+(up?1:-1)*yt(tAt(x),xc)*(Math.abs(x)>HS-1.6?tipK(x):1);return P(x,wyAt(x)+(y+(lift||0))*c,leAt(x)+xc*c);};
+  const wx=[];for(let x=0;x<=16;x+=x<3?.75:1.2)wx.push(+x.toFixed(3));for(const u of[400,420,435,446,455,462,467,470.5,472.5])wx.push(UX(u));
+  for(const x of[X0,UX(258),UX(458),UX(160),UX(200)])wx.push(x);const wxs=wx.filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b);
+  const spanX=wxs.slice(1).reverse().map(x=>-x).concat(wxs);
+  const WR=spanX.map(x=>{const r=[];for(let i=NA;i>=0;i--)r.push(wp(x,xcs[i],true));for(let i=1;i<NA;i++)r.push(wp(x,xcs[i],false));return r;});
+  const wingCol=(xm,up,p,j)=>{const bd=band(xm,UX(190),1.3);if(bd)return bd;
+    if(L.wingBands&&up&&L.wingBands.some(([a,b])=>p[2]>=SX(a)&&p[2]<SX(b)))return L.bandCol||W;
+    if(L.tips&&xm>HS-UX(L.tipsFrom||40))return L.tips;
+    if(!up)return L.wingUnder||NG;if(L.lead&&j>=NA-2&&xm>X0)return L.lead;return camo(xm,p[1],p[2]);};
+  skin(WR,(i,j)=>{const xm=Math.abs((spanX[i]+spanX[i+1])/2),p=inv(WR[i][j]);return wingCol(xm,j<NA,p,j);},6);
+  const PL=[.30,.32,.34];
+  const strip=(x0,x1,c0,c1,up,w,col)=>{const sg=up?1:-1,a=wp(x0,c0,up,.0012*sg),b=wp(x1,c1,up,.0012*sg),a2=wp(x0,c0+w,up,.0012*sg),b2=wp(x1,c1+w,up,.0012*sg);g.quad(a,b,b2,a2,col,0);};
+  both(sx=>{for(const up of[true,false]){const pl=up?PL:mulc(PL,.9);
+      strip(sx*UX(56),sx*UX(258),.76,.76,up,.006,pl);          /* the flap's hinge line */
+      strip(sx*UX(258),sx*UX(452),.72,.72,up,.006,pl);         /* the aileron's */
+      strip(sx*UX(258),sx*UX(259),.72,.99,up,.006,pl);
+      strip(sx*UX(150),sx*UX(151),.76,.99,up,.005,pl);}        /* the flap's split */
+    /* four guns in each wing, their barrels staggered ahead of the leading edge */
+    [[206,178],[214,182],[222,186],[230,190]].forEach(([u,tip],i)=>{const x=UX(u),c=chordAt(x),h=wyAt(x)+(yc(.018,0)-.006*i)*c;
+      g.tube(P(sx*x,h,leAt(x)+.4),P(sx*x,h,SX(tip)),.07*FT,.065*FT,6,DK,0,true);});
+    /* the wheel bay, a dark patch under the wing inboard of each leg */
+    {const pt=(u,xc)=>wp(sx*UX(u),xc,false,-.002);g.quad(pt(60,.1),pt(170,.1),pt(170,.42),pt(60,.42),mulc(DK,1.3),0);}});
+  /* ================================================== tail: fin, rudder and tailplane ================================================== */
+  const FLE=[[150,700],[136,703],[128,707],[122,711],[112,714],[104,718],[88,728],[72,738],[56,748],[40,759],[32,764],[24,770],[16,780],[12,790],[10,800]].map(([y,x])=>[HY(y),SX(x)]);
+  const FTE=[[150,855],[136,853],[120,851],[104,849],[88,845],[72,840],[56,834],[40,828],[32,825],[24,820],[16,813],[12,806],[10,800]].map(([y,x])=>[HY(y),SX(x)]);
+  const finLE=h=>lin(FLE,h),finTE=h=>lin(FTE,h),FTHK=.1,HINGE=SX(795);
+  const finX=(h,s)=>{const le=finLE(h),c=Math.max(.04,finTE(h)-le);return yt(FTHK,clamp((s-le)/c,0,1))*c;};
+  const finCol=(s,h)=>s>HINGE&&RUD?RUD:TAIL||camo(1.2,h,s);
+  {const h0=HY(150),h1=HY(10.5),fr=[];for(let h=h0;h<=h1+.001;h+=.4)fr.push(+h.toFixed(3));if(fr[fr.length-1]<h1)fr.push(h1);
+   const rows=fr.map(h=>{const le=finLE(h),c=Math.max(.04,finTE(h)-le),r=[];for(let i=NA;i>=0;i--)r.push(P(yt(FTHK,xcs[i])*c,h,le+xcs[i]*c));for(let i=1;i<NA;i++)r.push(P(-yt(FTHK,xcs[i])*c,h,le+xcs[i]*c));return r;});
+   skin(rows,(i,j)=>{const xc=j<=NA?xcs[NA-j]:xcs[j-NA],h=(fr[i]+fr[i+1])/2,s=finLE(h)+xc*(finTE(h)-finLE(h));
+     if(L.finBands&&L.finBands.some(([a,b])=>h>=HY(b)&&h<HY(a)))return L.bandCol||W;return finCol(s,h);},6);}
+  /* the rudder's lower half, hung below the end of the fuselage */
+  {const RLT=[[140,855],[152,855],[160,852],[168,847],[176,838],[182,826],[187,812],[190,797]].map(([y,x])=>[HY(y),SX(x)]).reverse(),rle=SX(793);
+   const fr=[];for(let y=190;y>=140;y-=5)fr.push(HY(y));
+   skin(fr.map(h=>{const c=Math.max(.04,lin(RLT,h)-rle),r=[];for(let i=NA;i>=0;i--)r.push(P(yt(.12,xcs[i])*c,h,rle+xcs[i]*c));for(let i=1;i<NA;i++)r.push(P(-yt(.12,xcs[i])*c,h,rle+xcs[i]*c));return r;}),()=>RUD||TAIL||OD,6);}
+  /* the rudder hinge, and its trim tab */
+  for(const side of[1,-1])for(let y=20;y<185;y+=10){const h=HY(y),h1=HY(y+10),q=s=>side*(Math.max(finX(h,s),.02)+.004);
+    g.quad(P(q(HINGE),h,HINGE),P(q(HINGE),h1,HINGE),P(q(HINGE),h1,HINGE+.05),P(q(HINGE),h,HINGE+.05),PL,0);}
+  const SLE=([[0,712],[23,716],[33,719],[53,725],[73,732],[93,739],[113,745],[133,752],[143,755],[153,758],[163,762],[173,767],[181,773],[186,780],[189,788],[190,797]]).map(([u,x])=>[UX(u),SX(x)]);
+  const STEt=([[0,838],[100,838],[113,836],[133,832],[143,829],[153,826],[163,823],[173,818],[181,811],[186,806],[189,801],[190,797]]).map(([u,x])=>[UX(u),SX(x)]);
+  const SY=HY(148),HSt=UX(190),STK=.1;
+  const stLE=x=>lin(SLE,Math.abs(x)),stTE=x=>lin(STEt,Math.abs(x));
+  const stabY=(x,s)=>{const le=stLE(x),c=Math.max(.04,stTE(x)-le);return yt(STK,clamp((s-le)/c,0,1))*c;};
+  {const xs=[];for(let x=-HSt;x<=HSt+.001;x+=Math.abs(x)>UX(170)?.15:.7)xs.push(+x.toFixed(3));if(xs[xs.length-1]<HSt)xs.push(HSt);
+   skin(xs.map(x=>{const le=stLE(x),c=Math.max(.04,stTE(x)-le),r=[];for(let i=NA;i>=0;i--)r.push(P(x,SY+yt(STK,xcs[i])*c,le+xcs[i]*c));for(let i=1;i<NA;i++)r.push(P(x,SY-yt(STK,xcs[i])*c,le+xcs[i]*c));return r;}),
+     (i,j)=>{const xm=Math.abs(xs[i]);if(L.stabBands&&j<NA&&L.stabBands.some(([a,b])=>xm>=UX(a)&&xm<UX(b)))return L.bandCol||W;if(j>=NA)return STABC||L.wingUnder||NG;return STABC||camo(xm*1.3,SY,30);},6);
+   both(sx=>{for(const up of[1,-1]){const x0=sx*UX(22),x1=sx*UX(185);const pp=(x,off)=>P(x,SY+up*(stabY(x,HINGE)+.004),HINGE+off);
+       g.quad(pp(x0,0),pp(x1,0),pp(x1,.05),pp(x0,.05),PL,0);}});}
+  /* tail decals follow the curve of the section: a polygon in (h, s) on the fin, or (x, s) on the tailplane */
+  const facingQ=(a,b,c,d,out,col)=>{facing(g,a,b,c,out,col);facing(g,a,c,d,out,col);};
+  const finTile=(q,col)=>{for(const sd of[1,-1]){const pt=([h,s])=>P(sd*(finX(h,s)+.03),h,s);facingQ(pt(q[0]),pt(q[1]),pt(q[2]),pt(q[3]),[sd,0,0],col);}};
+  const stabTile=(q,col)=>{for(const sd of[1,-1]){const pt=([x,s])=>P(sd*x,SY+stabY(x,s)+.025,s);facingQ(pt(q[0]),pt(q[1]),pt(q[2]),pt(q[3]),[0,1,0],col);}};
+  const fill=(poly,col,tile)=>{const lo=[0,1].map(k=>Math.min(...poly.map(p=>p[k]))),hi=[0,1].map(k=>Math.max(...poly.map(p=>p[k]))),st=.14;
+    for(let a=lo[0];a<hi[0];a+=st)for(let b=lo[1];b<hi[1];b+=st)if(inside(poly,a+st/2,b+st/2))tile([[a,b],[a+st,b],[a+st,b+st],[a,b+st]],col);};
+  /* outlines in feet for the schemes' decals: fin (h, s), rudder (h, s), tailplane (x, s) */
+  const FINO=FLE.filter(([h])=>h<=HY(122)).concat(FTE.slice().reverse()).map(([h,s])=>[h,s]);
+  const RUDO=[[HY(140),HINGE+.05]].concat(FTE.filter(([h])=>h<=HY(140)).slice().reverse()).concat([[HY(12),HINGE+.05]]);
+  const STABO=[[UX(25),SX(718)],[UX(113),SX(745)],[UX(173),SX(767)],[UX(185),SX(790)],[UX(185),SX(812)],[UX(25),SX(838)]];
+  /* ============================================ the main gear: long legs, fairing doors and 34 in wheels ============================================ */
+  both(sx=>{
+    gg=sx>0?RG_:LG_;
+    const XW=UX(180),hy=1.45,r=1.45,tw=.78,piv=[sx*UX(172),wyAt(UX(172))-.35,SX(208)];
+    const tyre=(cx,cy,s,r,w)=>{const ax=d=>P(cx+sx*d,cy,s);gg.tube(ax(-w/2),ax(-w*.3),r*.8,r,18,TIREC,0);gg.tube(ax(-w*.3),ax(w*.3),r,r,18,TIREC,0);gg.tube(ax(w*.3),ax(w/2),r,r*.8,18,TIREC,0,true);gg.tube(ax(-w/2),ax(w/2+.02),r*.55,r*.55,14,AL,6,true);};
+    tyre(sx*XW,hy,SW,r,tw);
+    gg.tube(P(piv[0],piv[1],piv[2]),P(sx*(XW-tw/2-.05),hy+.15,SW+.02),.22*FT,.16*FT,8,AL,6);
+    gg.tube(P(sx*(UX(172)-.2),piv[1]-.15,piv[2]+.6),P(sx*(XW-.2),hy+1.1,SW-.05),.07*FT,.07*FT,5,AL,6);
+    /* the leg's fairing door, and the small door on the wheel */
+    const slab=(pts,th,col)=>{const o=(p,s2)=>[p[0]+th*s2*FT,p[1],p[2]];for(let i=1;i<pts.length-1;i++){gg.tri(o(pts[0],1),o(pts[i],1),o(pts[i+1],1),col,6);gg.tri(o(pts[0],-1),o(pts[i+1],-1),o(pts[i],-1),col,6);}
+      for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];gg.quad(o(a,1),o(a,-1),o(b,-1),o(b,1),col,6);}};
+    const dx=sx*(XW+tw/2+.08);slab([P(dx,piv[1]-.1,piv[2]-.9),P(dx,piv[1]-.1,piv[2]+.8),P(dx,hy+.5,SW+.75),P(dx,hy+.5,SW-.8)],.04,L.wingUnder||NG);});
+  /* the tail wheel on its leg; it folds up into the fuselage */
+  {gg=NG_;const s0=SX(715),hy=HY(226),r=.62;gg.tube(P(0,HY(206),SX(702)),P(0,hy+.25,s0-.05),.09*FT,.07*FT,5,AL,6);
+   gg.tube(P(-.13,hy,s0),P(.13,hy,s0),r*FT,r*FT,12,TIREC,0,true);gg.tube(P(-.15,hy,s0),P(.15,hy,s0),r*.45*FT,r*.45*FT,10,AL,6,true);}
+  /* =========================================================== the propeller: four Curtiss Electric blades and a domed hub =========================================================== */
+  const pg=new Geo(),bladec=[.07,.07,.075],RB=UX(140),HUBH=HY(171),HUBS=SX(52);
+  {const rs=[];for(let i=0;i<=12;i++){const u=i/12,rad=Math.max(.02*FT,UX(13)*FT*Math.sqrt(Math.max(0,1-u*u))),ring=[];for(let j=0;j<18;j++){const a=j/18*Math.PI*2;ring.push([Math.cos(a)*rad,Math.sin(a)*rad,(HUBS-SX(17))*FT*u]);}rs.push(ring);}
+   skin(rs,()=>HUBC||(NOSE||mulc(AL,.8)),6,pg);pg.tube([0,0,-.15*FT],[0,0,.05*FT],UX(14)*FT,UX(14)*FT,18,mulc(HUBC||NOSE||AL,.7),6,true);}
+  const CHB=[[.5,.62],[1.2,.82],[2.4,1.02],[3.6,1.08],[4.6,1.02],[5.4,.86],[6.04,.5]];
+  for(let b=0;b<4;b++){const phi=Math.PI/4+b*Math.PI/2,er=[Math.cos(phi),Math.sin(phi),0],et=[-Math.sin(phi),Math.cos(phi),0],ez=[0,0,1];
+    const rr=[],NB=16;for(let k=0;k<=NB;k++){const r=lerp(.45,RB,k/NB),u=(r-.45)/(RB-.45);
+      const ch=lin(CHB,r)*(k===NB?.6:1),th=lerp(.16,.05,u),be=lerp(1.0,.3,Math.pow(u,.8));
+      const cd=add(mul(et,Math.cos(be)),mul(ez,Math.sin(be))),nd=add(mul(et,-Math.sin(be)),mul(ez,Math.cos(be))),ring=[];
+      for(let q=0;q<12;q++){const a=q/12*Math.PI*2,x=Math.cos(a)*.5,y=Math.sin(a)*th*(a<Math.PI?1:.55);ring.push(mul(add(add(mul(er,r),mul(cd,x*ch)),mul(nd,y*ch)),FT));}rr.push(ring);}
+    skin(rr,(i,j)=>i>=NB-1?PTIP:bladec,6,pg);}
+  const hub=P(0,HUBH,HUBS);
+  if(L.decor)L.decor(g,{P,FT,SX,HY,UX,fin:(poly,col)=>fill(poly,col,finTile),stab:(poly,col)=>fill(poly,col,stabTile),finTile,stabTile,FIN:FINO,RUDDER:RUDO,STAB:STABO});
+  const pv=sx=>P(sx*UX(172),wyAt(UX(172))-.35,SX(208));
+  return{body:mesh(g),gearParts:[{mesh:mesh(RG_),pivot:pv(1),axis:2,ang:-1.62},{mesh:mesh(LG_),pivot:pv(-1),axis:2,ang:1.62},{mesh:mesh(NG_),pivot:P(0,HY(206),SX(702)),axis:0,ang:-1.55}],prop:mesh(pg),hub,radius:RB*FT,wheelZ:Z0-SW*FT,track:UX(180)*FT};
+}
+/* ---------- a general builder for the later aeroplanes ----------
+   Each type hands in tables read off its own three-view, in feet: x across, h above the ground as the aeroplane stands in level
+   flight, s aft from the tip of the spinner or nose. The builder lofts the fuselage (one or two of them), any number of wings
+   (a biplane's two, a gull wing's kinked spar line), fins and tailplane, struts and wires, a canopy or painted-on windows,
+   fixed or retracting gear and the propellers. A scheme (L) only chooses colours; the shape is the type's own. */
+function GENPLANE(T,L){
+  L=L||{};
+  const FT=T.FT||34.5/T.span,Z0=1.5+T.qc*FT,YO=-5.07,P=(x,h,s)=>[x*FT,h*FT+YO,Z0-s*FT],inv=p=>[p[0]/FT,(p[1]-YO)/FT,(Z0-p[2])/FT];
+  const g=new Geo(),LG_=new Geo(),RG_=new Geo(),NG_=new Geo(),pg=new Geo(),retract=!!(T.gear&&T.gear.retract);let gg=g;
+  const mulc=(c,k)=>[c[0]*k,c[1]*k,c[2]*k],both=f=>{f(1);f(-1);};
+  const BASE=L.base||T.base||[.9,.9,.88],UNDER=L.under||null,WING=L.wing||BASE,WUND=L.wingUnder||UNDER||WING,NOSE=L.nose||null,
+    TAILC=L.tail||null,RUD=L.rudder||TAILC,STABC=L.stab||TAILC,FRAME=L.frame||BASE,STRUT=L.strut||WING,GEARC=L.gearCol||UNDER||BASE;
+  const GLASS=[.12,.20,.23],DK=[.07,.07,.08],AL=[.66,.68,.69],TIREC=[.055,.055,.06],ENG=[.30,.30,.32],K=[.035,.035,.04],W=[.92,.92,.89],Y=[.93,.70,.04];
+  function spl(Tb,s){const n=Tb.length;if(s<=Tb[0][0])return Tb[0][1];if(s>=Tb[n-1][0])return Tb[n-1][1];let i=0;while(Tb[i+1][0]<s)i++;
+    const a=Tb[i],b=Tb[i+1],h=b[0]-a[0],t=(s-a[0])/h,m0=i>0?(b[1]-Tb[i-1][1])/(b[0]-Tb[i-1][0]):(b[1]-a[1])/h,m1=i<n-2?(Tb[i+2][1]-a[1])/(Tb[i+2][0]-a[0]):(b[1]-a[1])/h;
+    const t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*m0+(-2*t3+3*t2)*b[1]+(t3-t2)*h*m1;}
+  const lin=(Tb,s)=>{const n=Tb.length;if(s<=Tb[0][0])return Tb[0][1];if(s>=Tb[n-1][0])return Tb[n-1][1];let i=0;while(Tb[i+1][0]<s)i++;return lerp(Tb[i][1],Tb[i+1][1],(s-Tb[i][0])/(Tb[i+1][0]-Tb[i][0]));};
+  const val=(v,s)=>typeof v==='number'?v:lin(v,s);
+  function skin(R,col,mat,tg){tg=tg||g;
+    const n=R.length,N=R[0].length,cen=R.map(r=>{const c=[0,0,0];for(const p of r){c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];}return[c[0]/N,c[1]/N,c[2]/N];});
+    const nm=R.map((r,i)=>r.map((p,j)=>{
+      const u=sub(r[(j+1)%N],r[(j+N-1)%N]),v=sub(R[Math.min(i+1,n-1)][j],R[Math.max(i-1,0)][j]);let w=cross(u,v);
+      if(Math.hypot(w[0],w[1],w[2])<1e-9)w=sub(p,cen[i]);if(Math.hypot(w[0],w[1],w[2])<1e-9)w=[0,1,0];
+      w=norm(w);if(dot(w,sub(p,cen[i]))<0)w=mul(w,-1);return w;}));
+    const T3=(p,q,r,np,nq,nr,c)=>{const gn=cross(sub(q,p),sub(r,p)),sn=add(add(np,nq),nr);if(dot(gn,sn)<0){tg.vert(p,np,c,mat);tg.vert(r,nr,c,mat);tg.vert(q,nq,c,mat);}else{tg.vert(p,np,c,mat);tg.vert(q,nq,c,mat);tg.vert(r,nr,c,mat);}};
+    for(let i=0;i<n-1;i++)for(let j=0;j<N;j++){const k=(j+1)%N,c=col(i,j),a=R[i][j],b=R[i][k],d=R[i+1][k],e=R[i+1][j];
+      T3(a,b,d,nm[i][j],nm[i][k],nm[i+1][k],c);T3(a,d,e,nm[i][j],nm[i+1][k],nm[i+1][j],c);}
+  }
+  const oval=(cx,cy,s,wx,up,dn,eu,ed,N)=>{const o=[];for(let j=0;j<N;j++){const a=j/N*Math.PI*2,c=Math.cos(a),sn=Math.sin(a),e=sn>0?eu:ed,
+      x=cx+wx*Math.sign(c)*Math.pow(Math.abs(c),2/e),y=cy+(sn>0?up:dn)*Math.sign(sn)*Math.pow(Math.abs(sn),2/e);o.push(P(x,y,s));}return o;};
+  /* the paint, by place */
+  const camo=L.camo?(x,h,s,base)=>{const z=-s,a=Math.sin(x*.62+z*.38+1.3)+Math.sin(z*.57-x*.31+h*.45)+.55*Math.sin(x*1.5+z*1.1+.7);
+      if(a>.75)return L.camo[0];if(L.camo[1]&&a<-.95)return L.camo[1];return base;}:(x,h,s,base)=>base;
+  const stripeAt=(list,s,v)=>{if(!list)return null;for(const o of list){if(s<o.s0||s>=o.s1)continue;const lo=val(o.lo,s),hi=val(o.hi,s);if(v>=lo&&v<hi)return o.col;}return null;};
+  const inv5=(v,from,w)=>{const i=Math.floor((v-from)/w);return L.invasion&&i>=0&&i<5?(i%2?K:W):null;};
+  /* ============ the fuselage, or two of them: top, bottom and half width at every station, read off the side and plan views ============ */
+  const F=T.fus,XO=F.xo||[0],ED=F.ed||2.4,FN=F.n||34;
+  const EU=s=>val(F.eu==null?2.3:F.eu,s);
+  const fz=s=>{const t=spl(F.HT,s),b=spl(F.HB,s);return{t,b,cy:(t+b)/2,up:(t-b)/2,w:Math.max(.02,spl(F.HW,s)),eu:EU(s)};};
+  const sideX=(s,h)=>{const f=fz(s),q=clamp((h-f.cy)/f.up,-.999,.999),e=q>0?f.eu:ED;return f.w*Math.pow(1-Math.pow(Math.abs(q),e),1/e);};
+  const fs=[];for(let s=F.s0;s<F.s1;s+=F.step||(s<F.s0+2.5?.22:.3))fs.push(+s.toFixed(3));fs.push(F.s1);
+  const SB_=[.08,.15,.42],SW_=[.95,.95,.93],SR_=[.75,.08,.08];
+  const starBar=(u,v,r)=>{const d=Math.hypot(u,v);
+    if(d<r){const R=r*.95,ri=R*.382,a=((Math.atan2(u,v)%(Math.PI*.4))+Math.PI*.4)%(Math.PI*.4),b=Math.abs(a-Math.PI*.2),
+      x=d*Math.cos(Math.PI*.2-b),y=d*Math.sin(Math.PI*.2-b),x2=ri*Math.cos(Math.PI*.2),y2=ri*Math.sin(Math.PI*.2);
+      return (x*y2+y*(R-x2)<R*y2)?SW_:SB_;}
+    const au=Math.abs(u),av=Math.abs(v);if(au>r*2.1||av>r*.56)return null;if(au>r*2||av>r*.48)return SB_;return av<r*.16?SR_:SW_;};
+  const fusCol=(s,sn,p,v,xo)=>{
+    if(L.stars&&L.stars.fus){const o=L.stars.fus,c=starBar(s-o.s,p[1]-fz(s).cy,o.r);if(c)return c;}
+    const bd=inv5(s,F.inv||F.s1*.7,.75);if(bd)return bd;
+    if(T.windows)for(const w of T.windows)if(w.all&&inside(w.poly,s,p[1]))return GLASS;
+    const st=stripeAt(L.stripes,s,v);if(st)return st;
+    if(NOSE&&s<(L.noseTo!=null?L.noseTo:T.noseTo||F.s0+2)){if(L.checks){const k=Math.floor(Math.atan2(p[0]-xo,p[1]-fz(s).cy)/(Math.PI/6)+6)+Math.floor((s-F.s0)/.5);return k%2?NOSE:L.checkCol||W;}return NOSE;}
+    if(L.bands&&L.bands.some(([a,b])=>s>=a&&s<b))return L.bandCol||W;
+    if(TAILC&&L.tailFus&&s>L.tailFus)return TAILC;
+    if(UNDER&&sn<(L.demark==null?-.35:L.demark))return UNDER;
+    if(L.antiglare&&sn>.55&&s>(T.noseTo||2)-1&&s<(T.screenS||T.noseTo+3))return L.antiglare;
+    if(L.spine&&sn>.8)return L.spine;
+    return camo(p[0],p[1],s,BASE);};
+  for(const xo of XO){
+    const FR=fs.map(s=>{const f=fz(s);return oval(xo,f.cy,s,f.w,f.up,f.up,f.eu,ED,FN);});
+    skin(FR,(i,j)=>{const s=(fs[i]+fs[i+1])/2,sn=Math.sin((j+.5)/FN*Math.PI*2),p=inv(FR[i][j]),f=fz(s),v=(p[1]-f.b)/Math.max(.01,f.t-f.b);return fusCol(s,sn,p,v,xo);},6);
+    /* the nose: a radial's cowl mouth with the engine in it (its cylinders standing out if it has no cowl), or an inline's closed nose */
+    const N=T.nose||{kind:'radial'},f0=fz(F.s0),c0=P(xo,f0.cy,F.s0);
+    if(N.kind==='radial'){const ring=FR[0],k=N.lip||.84;
+      for(let j=0;j<FN;j++){const a=ring[j],b=ring[(j+1)%FN],a2=[c0[0]+(a[0]-c0[0])*k,c0[1]+(a[1]-c0[1])*k,a[2]-.04],b2=[c0[0]+(b[0]-c0[0])*k,c0[1]+(b[1]-c0[1])*k,b[2]-.04];g.quad(a,b,b2,a2,NOSE||BASE,6);}
+      g.tube(P(xo,f0.cy,F.s0+.06),P(xo,f0.cy,F.s0+.3),f0.w*k*FT,Math.min(f0.w,f0.up)*k*FT*.98,24,DK,6,true);
+      g.tube(P(xo,f0.cy,F.s0+.3),P(xo,f0.cy,F.s0+.42),Math.min(f0.w,f0.up)*.72*FT,Math.min(f0.w,f0.up)*.7*FT,20,ENG,6,true);
+      if(N.cyl){const n=N.cyl,R=N.cylR||Math.min(f0.w,f0.up)*1.05,L0=N.cylL||.9,cs=N.cylS!=null?N.cylS:F.s0+.2;
+        for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.PI/2,cx=Math.cos(a),cy=Math.sin(a);
+          g.tube(P(xo+cx*R*.35,f0.cy+cy*R*.35,cs),P(xo+cx*(R+L0*.15),f0.cy+cy*(R+L0*.15),cs),.26*FT,.22*FT,8,ENG,6,true);
+          g.tube(P(xo+cx*(R-.1),f0.cy+cy*(R-.1),cs),P(xo+cx*(R+L0*.12),f0.cy+cy*(R+L0*.12),cs),.3*FT,.3*FT,8,mulc(ENG,.8),6,true);}}}
+    else{const r=FR[0];g.tube(c0,P(xo,f0.cy,F.s0-.05),Math.min(f0.w,f0.up)*FT,.05,18,NOSE||BASE,6,true);}
+    /* side windows: panes of glass laid just proud of the skin, with straight edges and a frame round them */
+    for(const w of T.windows||[]){if(w.all)continue;const poly=w.poly,ed=[];
+      for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];for(let q=0;q<6;q++)ed.push([lerp(a[0],b[0],q/6),lerp(a[1],b[1],q/6)]);}
+      const cs=ed.reduce((m,p)=>m+p[0],0)/ed.length,ch=ed.reduce((m,p)=>m+p[1],0)/ed.length;
+      both(sx=>{const on=([s2,h2],o)=>P(xo+sx*(sideX(s2,h2)+o),h2,s2);
+        for(let i=0;i<ed.length;i++){const a=ed[i],b=ed[(i+1)%ed.length];facing(g,on([cs,ch],.07),on(a,.07),on(b,.07),[sx,0,0],GLASS);}
+        for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];g.tube(on(a,.075),on(b,.075),.045*FT,.045*FT,4,L.frame||FRAME,6);}});}
+    /* the tail cone's end */
+    {const f1=fz(F.s1);g.tube(P(xo,f1.cy,F.s1-.02),P(xo,f1.cy,F.s1+.05),Math.max(.03,f1.w)*FT,.02,10,TAILC&&L.tailFus?TAILC:BASE,6,true);}
+  }
+  /* ================================================= canopies (a hood of glass on the fuselage) ================================================= */
+  for(const C of T.canopies||[])for(const xo of C.xo||XO){
+    const cs=[];for(let s=C.a;s<C.b;s+=C.step||.3)cs.push(+s.toFixed(3));cs.push(C.b);
+    const sill=s=>val(C.sill,s),cw=s=>Math.max(val(C.CW,s),Math.min(sideX(s,sill(s))+.04,val(C.CW,s)*1.6));
+    const ring=(s,Nr)=>{const top=Math.max(spl(C.CT,s),sill(s)+.04);return oval(xo,sill(s),s,cw(s),top-sill(s),.3,C.e||2.3,2.3,Nr||22);};
+    skin(cs.map(s=>ring(s)),()=>GLASS,6);
+    for(const a of C.frames||[]){const R=ring(a,22);for(let j=0;j<11;j++)g.tube(R[j],R[j+1],.045*FT,.045*FT,4,L.frame||FRAME,6);}
+    both(sx=>{for(let i=0;i<cs.length-1;i++){const s=cs[i],s2=cs[i+1];g.tube(P(xo+sx*cw(s),sill(s)+.02,s),P(xo+sx*cw(s2),sill(s2)+.02,s2),.05*FT,.05*FT,4,L.frame||FRAME,6);}});
+    if(C.rail)g.tube(P(xo,spl(C.CT,C.rail[0])+.02,C.rail[0]),P(xo,spl(C.CT,C.rail[1])+.02,C.rail[1]),.04*FT,.04*FT,4,L.frame||FRAME,6);
+  }
+  /* ============================================ wings: plan from the leading and trailing edges, height along the span from Y ============================================ */
+  const NA=22,xcs=[];for(let i=0;i<=NA;i++)xcs.push((1-Math.cos(i/NA*Math.PI))/2);
+  const SEC=[[0,0],[.0125,.26],[.025,.36],[.05,.5],[.1,.68],[.2,.88],[.3,.98],[.35,1],[.4,.99],[.5,.94],[.6,.84],[.7,.69],[.8,.5],[.9,.28],[1,.03]];
+  const yt=(t,xc)=>.5*t*lin(SEC,xc),yc=(m,xc)=>xc<.35?m/.1225*(2*.35*xc-xc*xc):m/.4225*((1-2*.35)+2*.35*xc-xc*xc);
+  const WG=(T.wings||[]).map((w,wi)=>{
+    const half=w.LE[w.LE.length-1][0],le=x=>lin(w.LE,Math.abs(x)),te=x=>lin(w.TE,Math.abs(x)),ch=x=>Math.max(.04,te(x)-le(x)),
+      wy=x=>lin(w.Y,Math.abs(x)),th=x=>lerp(w.th[0],w.th[1],clamp(Math.abs(x)/half,0,1)),camb=w.camber==null?.02:w.camber;
+    const tipK=x=>clamp(ch(x)/(w.tipChord||1.6),.3,1);
+    const wp=(x,xc,up,lift)=>{const c=ch(x),y=yc(camb,xc)+(up?1:-1)*yt(th(x),xc)*(Math.abs(x)>half-1.4?tipK(x):1);return P(x,wy(x)+(y+(lift||0))*c,le(x)+xc*c);};
+    return{w,wi,half,le,te,ch,wy,wp};});
+  for(const{w,wi,half,ch,wp}of WG){
+    const xs=[];for(let x=w.x0||0;x<half-1.4;x+=x<3?.6:1.1)xs.push(+x.toFixed(3));for(const k of[1.4,1.0,.7,.45,.25,.1,.02,0])xs.push(half-k);
+    for(const x of w.LE.concat(w.TE).map(p=>p[0]))if(x>(w.x0||0)&&x<half)xs.push(x);
+    const xu=[...new Set(xs.map(x=>+x.toFixed(3)))].sort((a,b)=>a-b);
+    const spanX=(w.x0?[]:xu.slice(1).reverse().map(x=>-x)).concat(xu),sides=w.x0?[1,-1]:[1];
+    for(const sg of sides){const SX=spanX.map(x=>x*sg);
+      const WR=SX.map(x=>{const r=[];for(let i=NA;i>=0;i--)r.push(wp(x,xcs[i],true));for(let i=1;i<NA;i++)r.push(wp(x,xcs[i],false));return r;});
+      skin(WR,(i,j)=>{const xm=Math.abs((SX[i]+SX[i+1])/2),p=inv(WR[i][j]),up=j<NA;
+        const bd=inv5(xm,w.inv||half*.42,half*.065);if(bd&&wi===0)return bd;
+        if(L.stars&&L.stars.wing){const o=L.stars.wing,sx=SX[i]+SX[i+1];if((up&&sx<0)||(!up&&sx>0)){const c=starBar(xm-o.x,o.s-p[2],o.r);if(c)return c;}}
+        if(L.sunburst&&up){const o=L.sunburst,s0=w.TE[0][1]+(o.back||0),a=Math.atan2(xm,s0-p[2]);if(a>0&&a<Math.PI*.62&&Math.floor(a/(Math.PI*.62)*(o.n||13))%2)return o.col;}
+        if(L.wingStripes&&up){const c=L.wingStripes.find(o=>(o.wing==null||o.wing===wi)&&xm>=o.x0&&xm<o.x1);if(c)return c.col;}
+        if(L.tips&&xm>half-(L.tipsLen||1.6))return L.tips;
+        if(!up)return(wi>0&&L.wing2Under)||WUND;
+        if(L.lead&&j>=NA-2&&xm>1.5)return L.lead;
+        return camo(xm,p[1],p[2],(wi>0&&L.wing2)||WING);},6);}
+    /* the hinge lines of flaps and ailerons */
+    const PL=[.30,.32,.34];
+    for(const hg of w.hinges||[])both(sx=>{for(const up of[true,false]){const c=hg.c||.75,sgn=up?1:-1,a=wp(sx*hg.x0,c,up,.0012*sgn),b=wp(sx*hg.x1,c,up,.0012*sgn),a2=wp(sx*hg.x0,c+.006,up,.0012*sgn),b2=wp(sx*hg.x1,c+.006,up,.0012*sgn);g.quad(a,b,b2,a2,up?PL:mulc(PL,.9),0);}});
+  }
+  /* struts and wires; mirrored unless they lie on the centre line */
+  for(const st of T.struts||[]){const r=st.r||.12,col=st.col==='dk'?DK:st.col==='al'?AL:STRUT;
+    const one=sx=>g.tube(P(st.a[0]*sx,st.a[1],st.a[2]),P(st.b[0]*sx,st.b[1],st.b[2]),r*FT,(st.r1||r)*FT,r<.06?3:6,col,6);
+    if(Math.abs(st.a[0])<1e-6&&Math.abs(st.b[0])<1e-6)one(1);else both(one);}
+  /* ================================================== tail: fins and tailplane ================================================== */
+  const FIN0=[];const finX0=[];
+  for(const fn of T.fins||[]){
+    const leF=h=>lin(fn.LE,h),teF=h=>lin(fn.TE,h),h0=fn.LE[0][0],h1=fn.LE[fn.LE.length-1][0],thk=fn.th||.1;
+    const fr=[];for(let h=h0;h<h1;h+=(h1-h0)/Math.max(6,Math.round((h1-h0)/.35)))fr.push(+h.toFixed(3));fr.push(h1);
+    for(const x of fn.x?[fn.x,-fn.x]:[0]){
+      const rows=fr.map(h=>{const le=leF(h),c=Math.max(.04,teF(h)-le),r=[];for(let i=NA;i>=0;i--)r.push(P(x+yt(thk,xcs[i])*c,h,le+xcs[i]*c));for(let i=1;i<NA;i++)r.push(P(x-yt(thk,xcs[i])*c,h,le+xcs[i]*c));return r;});
+      skin(rows,(i,j)=>{const xc=j<=NA?xcs[NA-j]:xcs[j-NA],h=(fr[i]+fr[i+1])/2,s=leF(h)+xc*(teF(h)-leF(h));
+        if(L.finStripes){const b=L.finStripes.find(o=>h>=o.h0&&h<o.h1);if(b)return b.col;}
+        if(L.finBands&&L.finBands.some(([a,b])=>h>=a&&h<b))return L.bandCol||W;
+        if(fn.hinge&&s>val(fn.hinge,h)&&RUD)return RUD;return TAILC||camo(1.2,h,s,BASE);},6);}
+    if(!FIN0.length){FIN0.push(fn);}
+  }
+  const SB=T.stab;let stabY=null;
+  if(SB){const half=SB.LE[SB.LE.length-1][0],leS=x=>lin(SB.LE,Math.abs(x)),teS=x=>lin(SB.TE,Math.abs(x)),thk=SB.th||.1,sy=x=>SB.y+Math.abs(x)*(SB.dih||0);
+    stabY=(x,s)=>{const le=leS(x),c=Math.max(.04,teS(x)-le);return sy(x)+yt(thk,clamp((s-le)/c,0,1))*c;};
+    const xs=[];for(let x=-half;x<=half+1e-6;x+=Math.abs(x)>half-1?.15:.6)xs.push(+x.toFixed(3));if(xs[xs.length-1]<half)xs.push(half);
+    skin(xs.map(x=>{const le=leS(x),c=Math.max(.04,teS(x)-le),r=[];for(let i=NA;i>=0;i--)r.push(P(x,sy(x)+yt(thk,xcs[i])*c,le+xcs[i]*c));for(let i=1;i<NA;i++)r.push(P(x,sy(x)-yt(thk,xcs[i])*c,le+xcs[i]*c));return r;}),
+      (i,j)=>{const xm=Math.abs(xs[i]);if(L.stabBands&&j<NA&&L.stabBands.some(([a,b])=>xm>=a&&xm<b))return L.bandCol||W;if(L.tips&&L.tipsTail&&xm>half-1)return L.tips;if(j>=NA)return STABC||UNDER||BASE;return STABC||camo(xm*1.3,SB.y,30,BASE);},6);}
+  /* tail decals: fill a polygon (h, s) on the first fin, or (x, s) on the tailplane, following the surface */
+  const facingQ=(a,b,c,d,out,col)=>{facing(g,a,b,c,out,col);facing(g,a,c,d,out,col);};
+  const fin0=FIN0[0],finX=(h,s)=>{if(!fin0)return 0;const le=lin(fin0.LE,h),c=Math.max(.04,lin(fin0.TE,h)-le);return yt(fin0.th||.1,clamp((s-le)/c,0,1))*c;};
+  const finTile=(q,col)=>{if(!fin0)return;for(const x0 of fin0.x?[fin0.x,-fin0.x]:[0])for(const sd of[1,-1]){const pt=([h,s])=>P(x0+sd*(finX(h,s)+.03),h,s);facingQ(pt(q[0]),pt(q[1]),pt(q[2]),pt(q[3]),[sd,0,0],col);}};
+  const stabTile=(q,col)=>{if(!stabY)return;for(const sd of[1,-1]){const pt=([x,s])=>P(sd*x,stabY(x,s)+.025,s);facingQ(pt(q[0]),pt(q[1]),pt(q[2]),pt(q[3]),[0,1,0],col);}};
+  const fill=(poly,col,tile)=>{const lo=[0,1].map(k=>Math.min(...poly.map(p=>p[k]))),hi=[0,1].map(k=>Math.max(...poly.map(p=>p[k]))),st=.14;
+    for(let a=lo[0];a<hi[0];a+=st)for(let b=lo[1];b<hi[1];b+=st)if(inside(poly,a+st/2,b+st/2))tile([[a,b],[a+st,b],[a+st,b+st],[a,b+st]],col);};
+  const FINO=fin0?fin0.LE.map(([h,s])=>[h,s]).concat(fin0.TE.slice().reverse()):[];
+  const STABO=SB?SB.LE.filter(([x])=>x>.4).map(([x,s])=>[x,s]).concat(SB.TE.filter(([x])=>x>.4).slice().reverse()):[];
+  /* ============================================ the landing gear ============================================ */
+  const G=T.gear||{},M=G.mains;
+  const tyre=(geo,sx,cx,cy,s,r,w,hubc)=>{const ax=d=>P(cx+sx*d,cy,s);geo.tube(ax(-w/2),ax(-w*.3),r*.8,r,16,TIREC,0);geo.tube(ax(-w*.3),ax(w*.3),r,r,16,TIREC,0);geo.tube(ax(w*.3),ax(w/2),r,r*.8,16,TIREC,0,true);geo.tube(ax(-w/2-.01),ax(w/2+.01),r*.5,r*.5,12,hubc||AL,6,true);};
+  const pant=(geo,cx,cy,s,len,dep,wid,col)=>{const ps=[-.5,-.35,-.1,.15,.35,.5].map(k=>s+k*len),rs=[.15,.75,1,.95,.6,.12];
+    skin(ps.map((q,i)=>oval(cx,cy+dep*.12,q,wid*rs[i],dep*.55*rs[i],dep*.5*rs[i],2.2,2.2,14)),()=>col,6,geo);};
+  if(M){both(sx=>{gg=retract?(sx>0?RG_:LG_):g;
+    tyre(gg,sx,sx*M.x,M.r,M.s,M.r,M.w||.55,L.hub);
+    for(const lg of M.legs||[[M.top,[M.x,M.r+.1,M.s]]])gg.tube(P(sx*lg[0][0],lg[0][1],lg[0][2]),P(sx*lg[1][0],lg[1][1],lg[1][2]),(lg[2]||.16)*FT,(lg[2]||.16)*.8*FT,7,L.gearCol||(retract?AL:STRUT),6);
+    if(M.pant)pant(gg,sx*M.x,M.r,M.s+(M.pant.off||0),M.pant.len,M.pant.dep,M.pant.wid||M.w*.9,L.pant||NOSE||BASE);
+    if(M.door){const d=M.door,dx=sx*(M.x+(M.w||.55)/2+.08),o=(p,s2)=>[p[0]+.04*s2*FT,p[1],p[2]],pts=[P(dx,d[0],d[2]-.7),P(dx,d[0],d[2]+.7),P(dx,M.r+.4,M.s+.6),P(dx,M.r+.4,M.s-.6)];
+      for(let i=1;i<3;i++){gg.tri(o(pts[0],1),o(pts[i],1),o(pts[i+1],1),UNDER||BASE,6);gg.tri(o(pts[0],-1),o(pts[i+1],-1),o(pts[i],-1),UNDER||BASE,6);}}});}
+  gg=retract?NG_:g;
+  if(G.nose){const n=G.nose;gg.tube(P(0,n.top[0],n.top[1]),P(0,n.h+.15,n.s),.12*FT,.1*FT,7,AL,6);
+    gg.tube(P(-.17,n.h,n.s),P(.17,n.h,n.s),n.r*FT,n.r*FT,14,TIREC,0,true);gg.tube(P(-.2,n.h,n.s),P(.2,n.h,n.s),n.r*.5*FT,n.r*.5*FT,10,L.hub||AL,6,true);
+    if(n.pant)pant(gg,0,n.h,n.s,n.pant.len,n.pant.dep,n.pant.wid||.45,L.pant||NOSE||BASE);}
+  if(G.tail){const t=G.tail;for(const x of t.x?[t.x,-t.x]:[0]){gg.tube(P(x,t.top[0],t.top[1]),P(x,t.h+.1,t.s),.07*FT,.06*FT,5,AL,6);gg.tube(P(x-.1,t.h,t.s),P(x+.1,t.h,t.s),t.r*FT,t.r*FT,10,TIREC,0,true);}}
+  gg=g;
+  /* ============================================ propellers and spinners ============================================ */
+  const PR=T.prop,RB=PR.R;
+  {const sp=PR.spin||{len:.8,r:.5},rs=[];for(let i=0;i<=10;i++){const u=i/10,rad=Math.max(.02,sp.r*Math.sqrt(Math.max(0,1-u*u)))*FT,ring=[];for(let j=0;j<16;j++){const a=j/16*Math.PI*2;ring.push([Math.cos(a)*rad,Math.sin(a)*rad,sp.len*FT*u]);}rs.push(ring);}
+   skin(rs,()=>L.spinner||NOSE||AL,6,pg);}
+  const CHB=PR.chord||[[.15,.7],[.35,.95],[.6,1],[.85,.85],[1,.5]],cw=PR.cw||.75;
+  for(let b=0;b<PR.n;b++){const phi=Math.PI/2+b*Math.PI*2/PR.n,er=[Math.cos(phi),Math.sin(phi),0],et=[-Math.sin(phi),Math.cos(phi),0],ez=[0,0,1];
+    const rr=[],NB=12;for(let k=0;k<=NB;k++){const r=lerp(PR.spin?PR.spin.r*.6:.3,RB,k/NB),u=r/RB,
+      ch=lin(CHB,u)*cw*(k===NB?.6:1),th=lerp(.16,.05,u),be=lerp(1.0,.3,Math.pow(u,.8));
+      const cd=add(mul(et,Math.cos(be)),mul(ez,Math.sin(be))),nd=add(mul(et,-Math.sin(be)),mul(ez,Math.cos(be))),ring=[];
+      for(let q=0;q<10;q++){const a=q/10*Math.PI*2,x=Math.cos(a)*.5,y=Math.sin(a)*th*(a<Math.PI?1:.55);ring.push(mul(add(add(mul(er,r),mul(cd,x*ch)),mul(nd,y*ch)),FT));}rr.push(ring);}
+    skin(rr,(i,j)=>i>=NB-1?(L.propTip||Y):(L.blade||[.07,.07,.075]),6,pg);}
+  const hubs=(PR.xs||[0]).map(x=>P(x,PR.h,PR.s));
+  if(T.extra)T.extra(g,{P,FT,both,fz,sideX,WG,L,BASE,UNDER,WING,NOSE,DK,AL,GLASS,K,W,skin,oval,spl,lin});
+  if(L.decor)L.decor(g,{P,FT,fin:(poly,col)=>fill(poly,col,finTile),stab:(poly,col)=>fill(poly,col,stabTile),finTile,stabTile,FIN:FINO,STAB:STABO});
+  /* the body first (it carries the paint marks), the gear next, the propeller last */
+  const out={body:mesh(g),hub:hubs[0],radius:RB*FT,wheelZ:M?Z0-M.s*FT:0,track:M?M.x*FT:3};
+  if(hubs.length>1)out.hubs=hubs;
+  if(retract){const mp=sx=>P(sx*(M.pivot?M.pivot[0]:M.x),M.pivot?M.pivot[1]:M.top[1],M.pivot?M.pivot[2]:M.top[2]);
+    out.gearParts=[{mesh:mesh(RG_),pivot:mp(1),axis:M.axis==null?2:M.axis,ang:M.ang==null?-1.6:M.ang},{mesh:mesh(LG_),pivot:mp(-1),axis:M.axis==null?2:M.axis,ang:M.ang==null?1.6:-M.ang*(M.axis===0?-1:1)}];
+    const nt=G.nose||G.tail;if(nt)out.gearParts.push({mesh:mesh(NG_),pivot:P(0,nt.top[0],nt.top[1]),axis:0,ang:G.nose?1.55:-1.55});}
+  out.prop=mesh(pg);
+  return out;
+}
+/* a wing (or tailplane) plan with rounded tips: straight edges from le(x), te(x) out to half-R, then a quarter-ellipse each side */
+function GENTIPS(half,R,le,te){const LE=[],TE=[],x1=half-R;
+  for(let x=0;x<x1;x+=Math.max(.5,x1/10)){LE.push([x,le(x)]);TE.push([x,te(x)]);}
+  const m=(le(x1)+te(x1))/2,hc=(te(x1)-le(x1))/2;
+  for(const q of[0,.25,.45,.62,.76,.87,.94,.98,1]){const d=q*R,c=hc*Math.sqrt(Math.max(0,1-q*q)),sw=(le(x1+d)-le(x1)+te(x1+d)-te(x1))/2;LE.push([x1+d,m+sw-c]);TE.push([x1+d,m+sw+c]);}
+  return{LE,TE};
+}
+/* Cessna 172F Skyhawk, drawn from a published 1:50 three-view: 36 ft 2 in span, a strut-braced high wing that tapers outboard of the
+   strut, a cabin with its wraparound windscreen, a swept fin with its long dorsal fillet, spring-steel mains and a nosewheel, all in
+   spats. Read in the drawing's pixels (49 to the foot). */
+function C172REAL(L){
+  const k=1/49,S=x=>(x-30)*k,H=y=>(567-y)*k,U=u=>u*k,sp=T=>T.map(([x,y])=>[S(x),H(y)]),sw=T=>T.map(([x,u])=>[S(x),U(u)]),pl=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const wingY=H(243),dih=Math.tan(1.73*Math.PI/180);
+  return GENPLANE({span:36.17,qc:S(424),base:[.93,.93,.9],noseTo:S(265),screenS:S(380),
+    fus:{s0:S(98),s1:S(1300),
+      HT:sp([[98,338],[150,330],[270,318],[300,298],[330,280],[375,256],[560,255],[620,264],[720,302],[1000,302],[1300,302]]),
+      HB:sp([[98,433],[130,462],[210,480],[300,490],[450,495],[530,492],[700,460],[900,425],[1100,390],[1300,370]]),
+      HW:sw([[98,50],[150,80],[262,93],[355,100],[578,100],[645,93],[900,52],[1200,16],[1300,9]]),
+      eu:[[S(98),2.6],[S(300),3.6],[S(1300),3.2]],ed:3.2,step:.2,n:44},
+    nose:{kind:'inline'},
+    windows:[{poly:pl([[268,320],[300,296],[340,268],[378,244],[392,256],[392,345],[300,345]]),all:true},
+      {poly:pl([[395,285],[520,285],[522,362],[395,362]])},{poly:pl([[537,288],[620,282],[640,342],[540,345]])},
+      {poly:pl([[612,262],[730,300],[728,312],[612,280]]),all:true}],
+    wings:[{LE:[[0,S(355)],[U(408),S(355)],[U(870),S(383)],[U(882),S(388)],[U(887),S(402)],[U(890),S(430)]].map(([x,s])=>[x,s]),
+      TE:[[0,S(630)],[U(408),S(630)],[U(870),S(578)],[U(882),S(572)],[U(887),S(556)],[U(890),S(520)]],
+      Y:[[0,wingY],[U(890),wingY+U(890)*dih]],th:[.12,.12],camber:.02,tipChord:2.2,
+      hinges:[{x0:U(100),x1:U(408),c:.8},{x0:U(410),x1:U(860),c:.76}]}],
+    struts:[{a:[1.65,H(455),S(357)],b:[U(408),wingY-.3,S(395)],r:.13}],
+    fins:[{LE:[[H(370),S(930)],[H(302),S(930)],[H(273),S(1100)],[H(180),S(1180)],[H(82),S(1256)],[H(76),S(1270)]],
+      TE:[[H(370),S(1300)],[H(250),S(1330)],[H(82),S(1364)],[H(76),S(1356)]],th:.075,hinge:[[H(370),S(1225)],[H(76),S(1292)]]}],
+    stab:{LE:[[0,S(1095)],[U(262),S(1138)],[U(272),S(1150)],[U(276),S(1175)]],TE:[[0,S(1305)],[U(255),S(1300)],[U(268),S(1285)],[U(276),S(1175)]],y:H(310),th:.09},
+    gear:{mains:{x:3.8,s:S(490),r:.74,w:.45,legs:[[[1.6,1.95,S(470)],[3.8,.95,S(490)],.15]],pant:{len:3.8,dep:1.45,wid:.62}},
+      nose:{s:S(228),h:.64,r:.62,top:[H(470),S(232)],pant:{len:2.9,dep:1.15,wid:.5}}},
+    prop:{n:2,R:3.17,s:S(92),h:H(373),spin:{len:1.35,r:.5},cw:.6}},L);
+}
+/* ERCO Ercoupe 415-C, drawn from a published three-view: 30 ft span with round tips, a flat centre section and the outer panels set
+   up at a steep dihedral, a bubble canopy over two side-by-side seats, twin oval fins on the ends of the tailplane, and a short
+   tricycle undercarriage. Side view read at 38.4 px to the foot (s from the spinner tip), plan view at 38.8 (nose at the bottom). */
+function ERCOUPEREAL(L){
+  const k=1/38.4,S=x=>(x-222)*k,H=y=>(660-y)*k,kp=1/38.8,SP=y=>(820-y)*kp,UP=x=>(x)*kp,sp=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const sLE=SP(655),sTE=SP(460),mid=(sLE+sTE)/2,hc=(sTE-sLE)/2,X1=12.4,R=15-X1;
+  const LE=[[0,sLE],[X1,sLE]],TE=[[0,sTE],[X1,sTE]];
+  for(const d of[.4,.9,1.4,1.8,2.1,2.35,2.5,2.6]){const q=Math.min(1,d/R),c=hc*Math.sqrt(Math.max(0,1-q*q));LE.push([X1+d,mid-c]);TE.push([X1+d,mid+c]);}
+  const X0=3.9,root=2.0,rise=Math.tan(8*Math.PI/180);
+  const egg=(sc,a,hcn,b)=>{const le=[],te=[];for(let i=0;i<=12;i++){const h=hcn-b+2*b*i/12,q=(h-hcn)/b,w=a*Math.sqrt(Math.max(0,1-q*q))*(1+.18*q);le.push([h,sc-w]);te.push([h,sc+w]);}return{LE:le,TE:te};};
+  const fin=egg(18.85,.95,4.62,1.63);
+  return GENPLANE({span:30,qc:sLE+.25*(sTE-sLE),base:[.70,.72,.74],noseTo:S(380),screenS:S(430),
+    fus:{s0:S(245),s1:S(935),
+      HT:sp([[245,490],[300,484],[380,478],[430,476],[575,480],[700,486],[860,497],[935,506]]),
+      HB:sp([[245,556],[262,585],[300,606],[345,612],[450,612],[560,604],[700,580],[860,552],[935,535]]),
+      HW:[[S(245),1.15],[S(300),1.45],[sLE,1.68],[6,1.8],[9.5,1.75],[10.8,1.2],[14.7,.64],[16.2,.39],[S(935),.18]],
+      eu:2.6,ed:2.6},
+    nose:{kind:'inline'},
+    canopies:[{a:S(385),b:S(575),sill:H(482),CW:[[S(385),1.0],[S(430),1.45],[S(520),1.5],[S(575),1.0]],
+      CT:sp([[385,480],[400,468],[430,454],[470,450],[500,450],[530,457],[575,481]]),frames:[S(430),S(500)],rail:[S(430),S(500)]}],
+    wings:[{LE,TE,Y:[[0,root],[X0,root],[15,root+(15-X0)*rise]],th:[.14,.12],camber:.02,tipChord:2.6,
+      hinges:[{x0:X0+.3,x1:12.2,c:.75}]}],
+    fins:[Object.assign(fin,{x:4.06,th:.09})],
+    stab:{LE:[[0,SP(180)],[1.2,SP(150)],[2.6,SP(132)],[4.06,SP(130)]],TE:[[0,SP(70)],[4.06,SP(70)]],y:H(497),th:.09},
+    gear:{mains:{x:4.0,s:S(475),r:.62,w:.4,legs:[[[3.95,root-.25,S(470)],[4.0,.75,S(475)],.12]]},
+      nose:{s:S(278),h:.52,r:.52,top:[H(590),S(282)]}},
+    prop:{n:2,R:3.0,s:S(232),h:H(520),spin:{len:.55,r:.36},cw:.55}},L);
+}
+/* Pitts S-2 Special, drawn from a published 1:24 three-view: 20 ft 2 in span, a swept upper wing on cabane struts above a straight lower
+   wing, I-struts and flying wires between them, round "elephant ear" tailplanes, a closed cowl, a small canopy and spatted gear.
+   Side view read at 37.6 px to the foot with the nose to the right; plan view at the same scale with the nose at the bottom. */
+function PITTSREAL(L){
+  const k=1/37.6,S=x=>(790-x)*k,H=y=>(335-y)*k,sp=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const up=GENTIPS(10.08,1.5,x=>4.12+x*.105,x=>8.38+x*.105),lo=GENTIPS(9.9,1.4,()=>6.12,()=>9.31);
+  const UPH=H(77),LOH=H(220),ld=Math.tan(3*Math.PI/180);
+  const upY=x=>UPH,loY=x=>LOH+x*ld;
+  const wires=[];for(const[a,b]of[[[1.2,loY(1.2),6.4],[6.3,upY(6.3),5.0+6.3*.105]],[[1.0,UPH-.3,4.6],[6.3,loY(6.3),6.9]]])wires.push({a,b,r:.03,col:'dk'});
+  return GENPLANE({span:20.16,qc:4.12+1.06,base:[.78,.06,.05],noseTo:S(625),screenS:S(570),
+    fus:{s0:S(735),s1:S(175),
+      HT:sp([[735,122],[690,118],[640,118],[565,116],[500,110],[420,101],[350,103],[300,106],[200,116],[175,121]]),
+      HB:sp([[735,192],[700,216],[640,234],[560,244],[430,245],[300,226],[180,197],[175,195]]),
+      HW:[[S(735),1.3],[S(700),1.5],[S(640),1.6],[S(560),1.25],[8,1.1],[10,1.0],[12,.7],[14,.42],[S(175),.14]],eu:2.2,ed:2.6},
+    nose:{kind:'inline'},
+    canopies:[{a:S(568),b:S(420),sill:H(118),CW:[[S(568),.6],[S(540),.85],[S(450),.85],[S(420),.5]],CT:sp([[568,116],[545,102],[520,93],[460,92],[430,96],[420,101]]),frames:[S(545)]}],
+    wings:[{LE:up.LE,TE:up.TE,Y:[[0,UPH],[10.08,UPH]],th:[.12,.12],camber:.015,tipChord:2.4,hinges:[{x0:3.5,x1:8.2,c:.76}]},
+           {LE:lo.LE,TE:lo.TE,Y:[[0,LOH],[9.9,LOH+9.9*ld]],th:[.12,.12],camber:.015,tipChord:2.2,hinges:[{x0:3.5,x1:8.2,c:.76}]}],
+    struts:[{a:[6.3,loY(6.3)+.05,6.5],b:[6.3,UPH-.12,4.12+6.3*.105+.5],r:.1},{a:[6.3,loY(6.3)+.05,8.4],b:[6.3,UPH-.12,4.12+6.3*.105+2.6],r:.1},
+      {a:[.75,H(118),4.3],b:[.85,UPH-.12,4.6],r:.07},{a:[.75,H(118),6.0],b:[.85,UPH-.12,6.6],r:.07},{a:[.75,H(118),4.3],b:[.85,UPH-.12,6.6],r:.06}].concat(wires),
+    fins:[{LE:[[H(197),S(185)],[H(121),S(300)],[H(98),S(260)],[H(70),S(220)],[H(55),S(195)],[H(47),S(172)]],
+      TE:[[H(197),S(132)],[H(121),S(128)],[H(98),S(132)],[H(70),S(138)],[H(55),S(150)],[H(47),S(172)]],th:.09,hinge:S(180)}],
+    stab:{LE:[[0,13.0],[1.5,12.95],[2.6,13.1],[3.3,13.6],[3.7,14.2],[3.9,14.9]],TE:[[0,16.75],[1.0,16.9],[2.2,16.8],[3.0,16.4],[3.6,15.7],[3.9,14.9]],y:H(150),th:.08},
+    gear:{mains:{x:2.5,s:S(605),r:.5,w:.4,legs:[[[.85,H(240),3.7],[2.5,.65,S(605)],.12],[[.85,H(240),6.0],[2.5,.65,S(605)],.12]],pant:{len:3.8,dep:1.2,wid:.5,off:.2}},
+      tail:{s:S(130),h:H(222),r:.25,top:[H(196),S(170)]}},
+    prop:{n:2,R:3.3,s:S(752),h:H(157),spin:{len:1.0,r:.55},cw:.7}},L);
+}
+/* Boeing-Stearman Model 75 (N2S-3 Kaydet), built from the Navy's general arrangement diagram: upper wing 32 ft 2 in and lower
+   31 ft 2 in, both of 60 in chord, 27 in of stagger and a 61.5 in gap, 1/2 and 1 1/2 degrees of dihedral, a bare seven-cylinder
+   radial, two open cockpits, N cabane and interplane struts with their wires, a 12 ft 6 in tailplane and a 78 1/4 in track.
+   Side view read at 26.3 px to the foot (x3 of the original) from the propeller, heights from the thrust line (5.5 ft up in level flight). */
+function STEARMANREAL(L){
+  const k=1/26.3,S=x=>(x-148)*k,H=y=>5.5+(1215-y)*k;
+  const UP=9.3,LO=4.2,up=GENTIPS(16.08,1.7,()=>3.6,()=>8.6),lo=GENTIPS(15.58,1.7,()=>5.85,()=>10.85);
+  const ud=Math.tan(.5*Math.PI/180),ld=Math.tan(1.5*Math.PI/180),upY=x=>UP+x*ud,loY=x=>LO+x*ld,XS=11.5;
+  const wires=[];for(const[a,b]of[[[1.6,loY(1.6),6.8],[XS,upY(XS),4.3]],[[1.3,UP-.4,4.4],[XS,loY(XS),6.6]],[[1.6,loY(1.6),9.6],[XS,upY(XS),7.6]],[[1.3,UP-.4,7.4],[XS,loY(XS),9.9]]])wires.push({a,b,r:.03,col:'dk'});
+  return GENPLANE({span:32.17,qc:3.6+1.25,base:[.95,.72,.05],noseTo:2.9,screenS:7,
+    fus:{s0:1.0,s1:23.4,
+      HT:[[1.0,6.45],[2.5,6.75],[5,7.1],[9,7.25],[12,7.15],[16,6.85],[20,6.6],[23.4,6.35]],
+      HB:[[1.0,4.55],[2.5,4.0],[5,3.8],[9,3.9],[12,4.2],[16,4.6],[20,5.0],[23.4,5.6]],
+      HW:[[1.0,.95],[2.5,1.35],[5,1.4],[9,1.35],[13,1.0],[17,.6],[21,.3],[23.4,.1]],eu:2.0,ed:2.7},
+    nose:{kind:'radial',cyl:7,cylR:1.25,cylL:.9,cylS:1.15,lip:.9},
+    windows:[{poly:[[7.4,7.0],[9.6,7.0],[9.6,7.6],[7.4,7.6]],all:true},{poly:[[11.0,6.95],[13.1,6.95],[13.1,7.6],[11.0,7.6]],all:true}],
+    canopies:[{a:6.9,b:7.5,sill:7.15,CW:.75,CT:[[6.9,7.2],[7.5,7.75]],e:3},{a:10.5,b:11.1,sill:7.1,CW:.75,CT:[[10.5,7.15],[11.1,7.7]],e:3}],
+    wings:[{LE:up.LE,TE:up.TE,Y:[[0,UP],[16.08,UP+16.08*ud]],th:[.12,.12],camber:.02,tipChord:3,hinges:[{x0:6.3,x1:15.5,c:.76}]},
+           {LE:lo.LE,TE:lo.TE,Y:[[0,LO],[15.58,LO+15.58*ld]],th:[.12,.12],camber:.02,tipChord:3,hinges:[{x0:6.3,x1:15,c:.76}]}],
+    struts:[{a:[XS,loY(XS)+.05,6.4],b:[XS,upY(XS)-.1,4.15],r:.1},{a:[XS,loY(XS)+.05,9.6],b:[XS,upY(XS)-.1,7.35],r:.1},
+      {a:[1.0,7.0,3.0],b:[1.1,UP-.15,4.0],r:.08},{a:[1.0,7.0,5.0],b:[1.1,UP-.15,6.6],r:.08},{a:[1.0,7.0,3.0],b:[1.1,UP-.15,6.6],r:.06}].concat(wires),
+    fins:[{LE:[[H(1235),S(700)],[H(1180),S(668)],[H(1140),S(700)],[H(1105),S(735)],[H(1097),S(762)]],
+      TE:[[H(1235),S(790)],[H(1200),S(805)],[H(1150),S(808)],[H(1115),S(795)],[H(1097),S(762)]],th:.09,hinge:S(760)}],
+    stab:{LE:[[0,18.96],[2.5,19.9],[5.0,21.3],[6.0,21.9],[6.25,22.3]],TE:[[0,23.2],[3,23.2],[5.5,23.0],[6.1,22.7],[6.25,22.3]],y:H(1190),th:.09},
+    gear:{mains:{x:3.26,s:4.64,r:1.14,w:.5,legs:[[[1.2,3.9,4.4],[3.26,1.2,4.64],.13],[[1.1,3.9,6.6],[3.26,1.2,4.64],.11],[[2.6,loY(2.6),5.4],[3.2,1.35,4.64],.16]]},
+      tail:{s:S(740),h:4.2,r:.35,top:[5.2,22.8]}},
+    prop:{n:2,R:4.0,s:.3,h:5.5,spin:{len:.35,r:.32},cw:.8}},L);
+}
+/* Ryan NYP "Spirit of St. Louis", drawn from a published three-view: 46 ft span and 7 ft chord with rounded tips, a high wing braced by
+   V struts to the undercarriage knees, the Wright J-5 Whirlwind's nine cylinder heads standing out of the cowl, no forward window at all
+   (the fuel tank is in front of the pilot), small side windows, wide-track rubber-sprung gear and a rounded tail with a skid.
+   Side view read at 46.7 px to the foot (s from the spinner tip), front view at 23.7. */
+function SPIRITREAL(L){
+  const k=1/46.7,S=x=>(x-42)*k,H=y=>(482-y)*k,sp=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const WY=H(115),w=GENTIPS(23,2.2,()=>S(290),()=>S(600)),dih=Math.tan(.5*Math.PI/180),XS=12.9;
+  return GENPLANE({span:46,qc:S(290)+1.65,base:[.80,.81,.80],noseTo:S(185),
+    fus:{s0:S(105),s1:S(1222),
+      HT:sp([[105,192],[130,160],[160,142],[250,138],[600,140],[900,152],[1150,165],[1222,172]]),
+      HB:sp([[105,268],[130,298],[200,318],[300,326],[500,326],[800,292],[1100,252],[1222,236]]),
+      HW:[[S(105),.95],[S(160),1.6],[6,1.8],[12,1.65],[18,1.05],[23,.45],[S(1222),.2]],eu:2.6,ed:2.8},
+    nose:{kind:'radial',cyl:9,cylR:1.25,cylL:.7,cylS:S(115),lip:.88},
+    windows:[{poly:sp([[500,147],[600,145],[600,205],[500,207]])}],
+    wings:[{LE:w.LE,TE:w.TE,Y:[[0,WY],[23,WY+23*dih]],th:[.13,.12],camber:.02,tipChord:3,hinges:[{x0:15,x1:21.5,c:.78}]}],
+    struts:[{a:[4.2,4.1,S(330)],b:[XS,WY-.35,S(320)],r:.13},{a:[4.2,4.1,S(340)],b:[XS,WY-.35,S(520)],r:.13},
+      {a:[1.6,H(320),S(330)],b:[4.2,4.1,S(335)],r:.11}],
+    fins:[{LE:[[H(236),S(1225)],[H(170),S(1150)],[H(120),S(1170)],[H(75),S(1190)],[H(40),S(1230)],[H(28),S(1265)]],
+      TE:[[H(236),S(1255)],[H(170),S(1318)],[H(120),S(1330)],[H(75),S(1318)],[H(40),S(1292)],[H(28),S(1265)]],th:.08,hinge:S(1218)}],
+    stab:Object.assign(GENTIPS(5.2,1.6,()=>S(1060),()=>S(1225)),{y:H(170),th:.08}),
+    gear:{mains:{x:4.6,s:S(338),r:1.22,w:.42,legs:[[[4.2,4.1,S(335)],[4.6,1.3,S(338)],.2],[[.8,H(322),S(300)],[4.55,1.25,S(338)],.11]]},
+      tail:{s:S(1135),h:H(282),r:.18,top:[H(255),S(1105)]}},
+    prop:{n:2,R:4.4,s:S(60),h:H(230),spin:{len:1.3,r:.86},cw:.7}},L);
+}
+/* Beechcraft D17S Staggerwing, drawn from a published three-view: 32 ft span, the lower wing set ahead of the upper (negative stagger)
+   with a single I strut between them, a cabin whose roof is the upper wing, a smooth NACA cowl round the Pratt & Whitney Wasp Junior,
+   main gear that folds up into the lower wing, and a tall rounded fin. Side view read at 31 px to the foot from the spinner tip, heights
+   from the thrust line (5.75 ft up in level flight); plan view at 21.7 px to the foot. */
+function STAGGERREAL(L){
+  const k=1/31,S=x=>(x-40)*k,H=y=>5.75+(158-y)*k,sp=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const UP=H(66),LO=H(215),up=GENTIPS(16.1,1.9,()=>7.7,()=>12.75),lo=GENTIPS(15.6,1.9,()=>5.35,()=>10.4);
+  const ud=Math.tan(1*Math.PI/180),ld=Math.tan(3*Math.PI/180),XS=9.2,loY=x=>LO+x*ld,upY=x=>UP+x*ud;
+  return GENPLANE({span:32,qc:5.35+1.25,base:[.95,.80,.12],noseTo:S(150),screenS:S(270),
+    fus:{s0:S(75),s1:S(845),
+      HT:sp([[75,100],[150,96],[205,96],[240,80],[275,66],[440,68],[480,76],[700,100],[845,118]]),
+      HB:sp([[75,212],[150,218],[250,224],[400,218],[600,182],[845,150]]),
+      HW:[[S(75),1.75],[3.1,1.84],[4.9,2.05],[8.2,2.1],[13.5,1.38],[18.1,.83],[21.3,.46],[S(845),.12]],eu:2.3,ed:2.6,step:.22,n:40},
+    nose:{kind:'radial',lip:.86},
+    windows:[{poly:sp([[203,98],[238,80],[272,66],[290,66],[292,112],[210,112]]),all:true},
+      {poly:sp([[296,84],[345,80],[348,112],[298,112]])},{poly:sp([[354,80],[405,84],[408,110],[356,112]])}],
+    wings:[{LE:up.LE,TE:up.TE,Y:[[0,UP],[16.1,UP+16.1*ud]],th:[.13,.12],camber:.02,tipChord:3,hinges:[{x0:9.5,x1:15,c:.76}]},
+           {LE:lo.LE,TE:lo.TE,Y:[[0,LO],[15.6,LO+15.6*ld]],th:[.14,.12],camber:.02,tipChord:3,hinges:[{x0:3,x1:9,c:.76}]}],
+    struts:[{a:[XS,loY(XS)+.1,7.4],b:[XS,upY(XS)-.15,9.4],r:.16},
+      {a:[2.2,loY(2.2),6.2],b:[XS,upY(XS)-.1,8.4],r:.03,col:'dk'},{a:[2.2,UP-.3,9.4],b:[XS,loY(XS),7.0],r:.03,col:'dk'}],
+    fins:[{LE:[[H(150),S(700)],[H(100),S(735)],[H(55),S(752)],[H(20),S(775)],[H(6),S(810)]],
+      TE:[[H(150),S(858)],[H(100),S(868)],[H(55),S(870)],[H(20),S(855)],[H(6),S(810)]],th:.09,hinge:S(800)}],
+    stab:Object.assign(GENTIPS(5.45,1.5,()=>21.75,()=>26.3),{y:H(118),th:.09}),
+    gear:{retract:true,mains:{x:3.7,s:S(232),r:1.0,w:.5,top:[3.5,LO-.2,S(220)],legs:[[[3.5,LO-.2,S(222)],[3.7,1.1,S(232)],.18]],pant:{len:2.9,dep:1.5,wid:.6,off:-.1},pivot:[3.5,LO-.2,S(222)],axis:0,ang:1.5},
+      tail:{s:S(765),h:H(188),r:.32,top:[H(150),S(745)]}},
+    prop:{n:2,R:4.1,s:S(70),h:5.75,spin:{len:.75,r:.55},cw:.75}},L);
+}
+/* North American AT-6 / T-6 Texan, drawn from a published three-view: 42 ft span with a flat centre section and outer panels of 4 1/2
+   degrees dihedral and a swept leading edge, a long framed greenhouse over two cockpits, a Pratt & Whitney R-1340 in a short cowl,
+   main gear folding inward and a fixed tailwheel. Side view read at 30.85 px to the foot (x3 of the original), plan view at 20.2. */
+function T6REAL(L){
+  const k=1/30.85,S=x=>(x-60)*k,H=y=>(398-y)*k,sp=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const WY=4.2,dih=Math.tan(4.4*Math.PI/180),X0=4.4;
+  return GENPLANE({span:42.02,qc:5.69+1.85,base:[.75,.76,.77],noseTo:S(240),screenS:S(300),
+    fus:{s0:S(105),s1:S(900),
+      HT:sp([[105,160],[150,152],[240,150],[580,150],[600,152],[800,158],[900,170]]),
+      HB:sp([[105,272],[180,292],[300,300],[470,296],[600,280],[800,250],[900,236]]),
+      HW:[[S(105),2.0],[3.5,2.18],[7,1.8],[12,1.73],[17,1.4],[21,1.09],[24.5,.64],[S(900),.2]],eu:2.4,ed:2.6},
+    nose:{kind:'radial',lip:.8},
+    canopies:[{a:S(300),b:S(580),sill:H(160),CW:[[S(300),1.0],[S(330),1.25],[S(555),1.25],[S(580),1.0]],
+      CT:sp([[300,148],[318,118],[335,104],[450,103],[555,107],[570,125],[580,145]]),frames:[S(335),S(395),S(465),S(530)],rail:[S(335),S(555)],e:3}],
+    wings:[{LE:[[0,5.69],[X0,5.69],[19.5,8.2],[20.5,8.42],[21.0,8.85]],TE:[[0,13.1],[X0,13.1],[19.5,12.66],[20.5,12.6],[21.0,12.1]],
+      Y:[[0,WY],[X0,WY],[21,WY+(21-X0)*dih]],th:[.16,.12],camber:.02,tipChord:3.2,hinges:[{x0:2.2,x1:12.5,c:.78},{x0:12.6,x1:20.2,c:.76}]}],
+    fins:[{LE:[[H(240),S(880)],[H(158),S(795)],[H(105),S(840)],[H(50),S(880)],[H(38),S(905)]],
+      TE:[[H(240),S(925)],[H(158),S(968)],[H(105),S(965)],[H(50),S(940)],[H(38),S(905)]],th:.09,hinge:S(885)}],
+    stab:{LE:[[0,22.0],[3,22.4],[5.5,23.0],[6.4,23.8],[6.7,25.0]],TE:[[0,28.0],[4,28.0],[5.8,27.4],[6.5,26.4],[6.7,25.0]],y:7.3,th:.1},
+    gear:{retract:true,mains:{x:4.34,s:S(278),r:1.07,w:.5,top:[4.0,3.8,S(270)],legs:[[[4.0,3.8,S(272)],[4.34,1.2,S(278)],.18]],door:[3.6,0,S(275)]},
+      tail:{s:S(865),h:H(268),r:.3,top:[H(236),S(850)]}},
+    prop:{n:2,R:4.5,s:S(80),h:H(215),spin:{len:.65,r:.45},cw:.72}},L);
+}
+/* North American T-28B Trojan, drawn from a published three-view: 40 ft 1 in span with 7 degrees of dihedral and a square-tipped tapered
+   wing, a big Wright R-1820 Cyclone in a deep cowl, a tall bubble canopy over tandem seats, a tall square fin and tricycle gear that all
+   folds away. Side view read at 33.6 px to the foot (x2), plan view at 16.96, front view at 16.96. */
+function T28REAL(L){
+  const k=1/33.6,S=x=>(x-50)*k,H=y=>(455-y)*k,sp=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const WY=4.42,dih=Math.tan(7*Math.PI/180),X0=2.1;
+  return GENPLANE({span:40.08,qc:7.67+1.9,base:[.93,.93,.9],noseTo:S(265),screenS:S(280),
+    fus:{s0:S(118),s1:S(1100),
+      HT:sp([[118,185],[200,165],[270,155],[440,158],[620,160],[690,170],[960,190],[1100,205]]),
+      HB:sp([[118,300],[150,318],[260,330],[590,333],[800,320],[1050,305],[1100,300]]),
+      HW:[[S(118),1.65],[4.72,1.95],[8.84,2.06],[14.74,1.77],[20.6,1.18],[26.5,.59],[S(1100),.2]],eu:2.3,ed:2.6},
+    nose:{kind:'radial',lip:.82},
+    canopies:[{a:S(275),b:S(690),sill:H(160),CW:[[S(275),1.0],[S(330),1.35],[S(560),1.35],[S(690),.8]],
+      CT:sp([[275,158],[300,128],[330,105],[400,88],[480,86],[560,100],[620,128],[690,168]]),frames:[S(330),S(440),S(625)],e:2.4}],
+    wings:[{LE:[[0,7.67],[X0,7.67],[19.7,8.55],[20.05,8.75]],TE:[[0,15.33],[X0,15.33],[19.7,13.56],[20.05,13.3]],
+      Y:[[0,WY],[X0,WY],[20.05,WY+(20.05-X0)*dih]],th:[.15,.12],camber:.02,tipChord:4,hinges:[{x0:2.5,x1:11,c:.78},{x0:11.2,x1:19.4,c:.76}]}],
+    fins:[{LE:[[H(300),S(1060)],[H(205),S(990)],[H(170),S(978)],[H(90),S(1012)],[H(20),S(1045)],[H(16),S(1090)]],
+      TE:[[H(300),S(1150)],[H(205),S(1155)],[H(90),S(1146)],[H(20),S(1135)],[H(16),S(1090)]],th:.09,hinge:S(1095)}],
+    stab:{LE:[[0,24.5],[7.5,25.6],[7.9,25.9]],TE:[[0,28.9],[7.5,28.6],[7.9,28.2]],y:7.4,th:.1},
+    gear:{retract:true,mains:{x:6.3,s:S(465),r:.95,w:.5,top:[6.0,WY-.35,S(462)],legs:[[[6.0,WY-.35,S(462)],[6.3,1.05,S(465)],.2]],door:[3.9,0,S(465)]},
+      nose:{s:S(195),h:.9,r:.85,top:[H(340),S(210)]}},
+    prop:{n:3,R:5.0,s:S(95),h:H(252),spin:{len:1.0,r:.5},cw:.7}},L);
+}
+/* Vought F4U-1A Corsair, drawn from a published three-view: 41 ft span on the inverted gull wing (17 degrees down from the root to the
+   undercarriage knee, 12 up beyond it), the raised canopy far back on the long nose, the big R-2800 cowl, a tall fin, main legs that
+   turn as they fold back into the wing, and a 13 ft 4 in three-blade propeller. Side view read at 12.36 px to the foot. */
+function F4UREAL(L){
+  const k=1/12.36,S=x=>(x-40)*k,H=y=>(209-y)*k,sp=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const w=GENTIPS(20.5,1.8,x=>7.0+x*.03,x=>15.9-x*.19),st=GENTIPS(8.1,2.0,x=>27.2+x*.08,x=>31.5-x*.05);
+  const XK=6.06,HK=5.8,Y=[[0,7.6],[2.0,7.05],[XK,HK],[20.5,HK+(20.5-XK)*Math.tan(12*Math.PI/180)]];
+  return GENPLANE({span:41,qc:9.2,base:[.10,.17,.30],noseTo:S(110),screenS:S(200),
+    fus:{s0:S(63),s1:S(422),
+      HT:sp([[63,79],[100,77],[153,74],[200,71],[230,64],[257,60],[300,66],[357,75],[387,80],[422,84]]),
+      HB:sp([[63,132],[110,135],[160,137],[240,131],[300,127],[358,118],[422,108]]),
+      HW:[[S(63),2.05],[4,2.2],[8,2.2],[13,2.0],[18,1.6],[23,1.1],[28,.6],[S(422),.25]],eu:2.3,ed:2.3},
+    nose:{kind:'radial',lip:.85},
+    canopies:[{a:S(200),b:S(258),sill:H(72),CW:[[S(200),.9],[S(215),1.15],[S(245),1.1],[S(258),.7]],CT:sp([[200,71],[210,62],[222,55],[245,55],[258,61]]),frames:[S(213),S(236)],e:2.4}],
+    wings:[{LE:w.LE,TE:w.TE,Y,th:[.17,.12],camber:.02,tipChord:3.5,hinges:[{x0:2.2,x1:12,c:.78},{x0:12.2,x1:19.5,c:.76}]}],
+    fins:[{LE:[[H(100),S(360)],[H(75),S(357)],[H(40),S(366)],[H(20),S(372)],[H(13),S(395)]],TE:[[H(100),S(420)],[H(75),S(418)],[H(40),S(417)],[H(20),S(410)],[H(13),S(395)]],th:.09,hinge:S(400)}],
+    stab:Object.assign(st,{y:H(88),th:.09}),
+    gear:{retract:true,mains:{x:XK,s:S(133),r:1.4,w:.55,top:[XK,HK-.5,S(128)],legs:[[[XK,HK-.5,S(128)],[XK,1.5,S(133)],.2]],door:[HK-.6,0,S(130)],pivot:[XK,HK-.5,S(128)],axis:0,ang:1.55},
+      tail:{s:S(387),h:H(145),r:.4,top:[H(128),S(383)]}},
+    prop:{n:3,R:6.7,s:S(62),h:H(105),spin:{len:1.6,r:.55},cw:.85}},L);
+}
+/* Supermarine Spitfire Mk I/II, drawn from the user's three-view: 36 ft 10 in span on the elliptical wing (a true ellipse about a line at 30 per cent
+   chord), 6 degrees of dihedral, the deep oval fuselage with its long Merlin nose, the bubble canopy and the spine falling away behind it to the tall
+   elliptical fin and rudder, an elliptical tailplane of 10 ft 6 in, the radiator under the starboard wing and the oil cooler under the port, narrow-track
+   legs that fold outward, and a three-blade propeller. Side view read at 17.4 px to the foot from the spinner tip; thrust line 6.3 ft up. */
+function SPITREAL(L){
+  const k=1/17.4,S=x=>(x-139)*k,H=y=>6.3+(113-y)*k,sp=T=>T.map(([x,y])=>[S(x),H(y)]);
+  const ell=(b,c0,line,fr)=>{const LE=[],TE=[];for(const q of[0,.15,.3,.45,.6,.7,.8,.87,.92,.96,.985,1]){const x=q*b,c=c0*Math.sqrt(Math.max(0,1-q*q));LE.push([x,line-fr*c]);TE.push([x,line+(1-fr)*c]);}return{LE,TE};};
+  const RL=S(245),w=ell(18.42,8.4,RL+.3*8.4,.3),st=ell(5.25,4.3,S(575)+.3*4.3,.3);
+  const WY=H(155),dih=Math.tan(6*Math.PI/180);
+  return GENPLANE({span:36.83,qc:RL+2.1,base:[.24,.27,.17],noseTo:S(322),screenS:S(322),
+    fus:{s0:S(150),s1:S(648),
+      HT:sp([[150,104],[166,99],[200,95],[250,93],[320,92],[400,86],[450,88],[500,91],[550,96],[600,100],[630,103],[648,105]]),
+      HB:sp([[150,122],[166,128],[200,144],[240,154],[280,161],[350,163],[400,161],[450,156],[500,151],[550,146],[600,140],[630,136],[648,132]]),
+      HW:[[S(150),.6],[2,.95],[4,1.12],[8,1.28],[11,1.35],[14,1.3],[18,1.05],[22,.75],[26,.45],[28.5,.25],[S(648),.13]],eu:2.2,ed:2.1,step:.2},
+    nose:{kind:'inline'},
+    canopies:[{a:S(322),b:S(392),sill:H(92),CW:[[S(322),.72],[S(338),.95],[S(370),1.0],[S(392),.75]],CT:sp([[322,91],[338,80],[352,78],[375,79],[392,85]]),frames:[S(340),S(372)],e:2.3}],
+    wings:[{LE:w.LE,TE:w.TE,Y:[[0,WY],[18.42,WY+18.42*dih]],th:[.14,.09],camber:.02,tipChord:3,hinges:[{x0:1.8,x1:9,c:.8},{x0:9.2,x1:16.5,c:.76}]}],
+    fins:[{LE:[[H(135),S(600)],[H(100),S(565)],[H(85),S(588)],[H(70),S(601)],[H(58),S(612)],[H(48),S(630)]],
+      TE:[[H(135),S(652)],[H(120),S(659)],[H(100),S(661)],[H(80),S(659)],[H(62),S(650)],[H(48),S(630)]],th:.09,hinge:S(641)}],
+    stab:Object.assign(st,{y:H(113),th:.09}),
+    extra:(g,o)=>{const{P,FT,DK,BASE}=o;const U=o.L.under||BASE;
+      g.tube(P(4.3,WY-.75,S(290)),P(4.3,WY-.75,S(352)),.55*FT,.5*FT,8,U,6,true);g.tube(P(4.3,WY-.75,S(288)),P(4.3,WY-.75,S(292)),.46*FT,.46*FT,8,DK,6,true);
+      g.tube(P(-4.3,WY-.55,S(240)),P(-4.3,WY-.55,S(278)),.32*FT,.3*FT,8,U,6,true);},
+    gear:{retract:true,mains:{x:2.85,s:S(280),r:1.1,w:.45,top:[2.1,WY-.3,S(290)],legs:[[[2.1,WY-.3,S(290)],[2.85,1.13,S(280)],.17]],door:[WY-.5,0,S(286)],ang:1.6},
+      tail:{s:S(640),h:H(150),r:.3,top:[H(136),S(628)]}},
+    prop:{n:3,R:5.38,s:S(158),h:6.3,spin:{len:1.6,r:.78},cw:.8}},L);
+}
+/* North American F-82B Twin Mustang, from a published three-view: two lengthened Mustang fuselages 14 ft 6 in apart joined by a
+   constant-chord centre section and a centre tailplane, 51 ft 3 in span, each fuselage with its own bubble canopy, fin, main wheel and
+   tail wheel, and a pair of four-blade propellers. The fuselage lines are the P-51's own (see MUSTANGREAL), stretched to the F-82's 38 ft 1 in;
+   positions along it, the wing and the tail are read off the plan view at 18.52 px to the foot. */
+function F82REAL(L){
+  const XF=7.26,WY=4.45,dih=Math.tan(5*Math.PI/180);
+  const FLE=[[6.2,31.3],[6.9,30.3],[7.5,27.6],[8.3,27.9],[9.2,28.2],[10.5,28.8],[11.4,29.2],[11.6,29.6]].map(([h,s])=>[h+.2,s+5.4]),
+        FTE=[[6.2,32.0],[6.9,32.3],[7.9,32.3],[9.4,32.1],[10.9,31.8],[11.4,31.6],[11.6,31.5]].map(([h,s])=>[h+.2,s+5.4]);
+  return GENPLANE({span:51.25,qc:13.4,base:[.64,.665,.69],noseTo:4.5,screenS:11.9,
+    fus:{s0:1.6,s1:38.0,xo:[XF,-XF],
+      HT:[[1.6,7.2],[4,7.5],[8,7.75],[11.9,7.86],[12.5,7.55],[18.9,7.6],[20.5,7.8],[26,7.8],[32,7.6],[35.5,7.1],[38,6.5]],
+      HB:[[1.6,4.9],[3,4.4],[6,3.9],[10,3.6],[20,3.4],[23,3.6],[27,4.4],[31,5.0],[35,5.8],[38,6.3]],
+      HW:[[1.6,1.1],[3,1.25],[6,1.42],[9,1.5],[13,1.5],[17,1.42],[21,1.25],[25,1.05],[29,.85],[33,.55],[36,.25],[38,.06]],eu:2.3,ed:2.3},
+    nose:{kind:'inline'},
+    canopies:[{a:11.9,b:18.9,sill:7.86,CW:[[11.9,.8],[12.6,1.0],[13.5,1.1],[16,1.12],[17.5,1.0],[18.5,.7],[18.9,.35]],
+      CT:[[11.9,7.88],[12.1,8.1],[12.6,8.45],[13.2,8.75],[15,8.9],[17,8.85],[18,8.6],[18.9,7.9]],frames:[12.6],e:2.3}],
+    wings:[{LE:[[0,11.2],[XF+1.5,11.25],[25.0,12.6],[25.45,13.0],[25.62,13.6]],TE:[[0,20.1],[XF+1.5,20.1],[25.0,17.6],[25.45,17.0],[25.62,15.8]],
+      Y:[[0,WY],[XF+1.5,WY],[25.62,WY+(25.62-XF-1.5)*dih]],th:[.15,.11],camber:.012,tipChord:3,hinges:[{x0:XF+1.7,x1:17,c:.78},{x0:17.2,x1:24.6,c:.76}]}],
+    fins:[{LE:FLE,TE:FTE,x:XF,th:.09,hinge:36.2}],
+    stab:{LE:[[0,32.7],[XF+1.2,32.7]],TE:[[0,38.0],[XF+1.2,38.0]],y:7.3,th:.09},
+    gear:{retract:true,mains:{x:XF,s:12.6,r:1.12,w:.6,top:[XF,WY-.4,12.2],legs:[[[XF,WY-.4,12.2],[XF,1.3,12.6],.2]],door:[WY-.6,0,12.4],ang:-1.6},
+      tail:{x:XF,s:35.6,h:4.9,r:.42,top:[5.9,35.2]}},
+    prop:{n:4,R:5.5,s:1.6,h:6.15,xs:[XF,-XF],spin:{len:1.9,r:1.05},cw:.85}},L);
+}
 /* Zenith STOL CH 750, drawn from the builder's three-view: 29 ft 9 in span, 21 ft 10 in long, a thick rectangular wing on a slim strut,
    a boxy glazed cabin on a tube frame, a long tapering tail cone with a tall rudder and a low straight tailplane, tricycle gear.
    Everything below is worked in feet: x across, h above the ground, s aft from the spinner tip. */
@@ -2985,9 +3672,9 @@ const MARKS=(function(){
       else if(kind==='redcross'){disc(r,W,o1);const t=r*.28;MK.rect(D,cx-r*.7,cx+r*.7,cy-t,cy+t,o2,R,.35);MK.rect(D,cx-t,cx+t,cy-r*.7,cy+r*.7,o2,R,.35);}
     };
     /* national marks on the fuselage and wings */
-    P.nation=(kind,o)=>{o=o||{};const fl=fus(o.f==null?cfg.nf||.4:o.f),r=o.r||clamp((fl?fl.d:2)*.5,.7,2.0);if(!fl)return;
-      for(const sx of[-1,1])P.roundelAt(kind,side(sx,5),U(sx,zAt(o.f==null?cfg.nf||.4:o.f)),fl.yc+(o.y||0)*fl.d,r,o.sd);
-      if(o.wing===false)return;const x=o.wx||cfg.wmx||9.5,wr=o.wr||cfg.wr||1.6;
+    P.nation=(kind,o)=>{o=o||{};const fl=fus(o.f==null?cfg.nf||.4:o.f),r=Math.min(o.r||9,clamp((fl?fl.d:2)*.36,.6,1.1));
+      if(fl)for(const sx of[-1,1])P.roundelAt(kind,side(sx,5),U(sx,zAt(o.f==null?cfg.nf||.4:o.f)),fl.yc+(o.y||0)*fl.d,r,o.sd);
+      if(o.wing===false)return;const x=o.wx||cfg.wmx||9.5,wr=Math.min(o.wr||cfg.wr||1.6,1.45);
       const zc=sg=>{const c=A.chord(sg*x);return c?(c.z0+c.z1)/2:null;};
       for(const[sy,sg]of[[1,1],[1,-1],[-1,1],[-1,-1]]){if(sy===1&&o.top===false||sy===-1&&o.under===false)continue;if(kind.startsWith('us')&&((sy===1&&sg===1)||(sy===-1&&sg===-1)))continue;
         const z=zc(sg);if(z==null)continue;const on0=topW(sy,5),on=(u,v)=>on0(u,v);on.out=on0.out;P.roundelAt(kind,on,sg*x,z,wr,o.sd);}
@@ -3140,6 +3827,74 @@ const MARKS=(function(){
     bluenose:P=>{P.nation('usaf',{f:.31});P.say('44-63221',P.K,{f:.13,H:.7});},
     checker:P=>{P.nation('usaf',{f:.31,wing:false});P.say('44-72208',P.K,{f:.13,H:.7});},
     temperate:P=>{P.nation('rafc',{f:.31,wx:9,wr:1.8});P.say(raf('mustang','temperate'),P.GR,{f:.13,H:.7});}}};
+  T.c172={cfg:{f:.42,Hw:1.6,wx:5.5,civ:1},lv:{
+    classic:P=>{P.reg(P.NV);},
+    sunset:P=>{P.reg(P.R);},
+    cap:P=>{P.reg(P.NV);P.nation('disc',{f:.62,wing:false,sd:P.B});},
+    bush:P=>{P.reg(P.K);},
+    school:P=>{P.reg(P.NV);}}};
+  T.ercoupe={cfg:{f:.45,Hw:1.3,wx:4.5,civ:1},lv:{
+    polished:P=>{P.reg(P.R);P.wreg(P.R);},
+    cream:P=>{P.reg(P.G);P.wreg(P.G);},
+    sky:P=>{P.reg(P.NV);P.wreg(P.NV);},
+    yellow:P=>{P.reg(P.BR);P.wreg(P.BR);},
+    navy:P=>{P.reg(P.NV);P.wreg(P.NV);}}};
+  T.pitts={cfg:{f:.5,Hw:1.1,wx:3,civ:1},lv:{
+    sunburst:P=>{P.reg(P.W);},
+    bluesun:P=>{P.reg(P.W);},
+    checker:P=>{P.reg(P.Y);},
+    stars:P=>{P.reg(P.NV);},
+    gold:P=>{P.reg(P.GD);}}};
+  T.stearman={cfg:{f:.55,nf:.55,Hw:1.4,wx:6,lim:2.4,wr:1.4},lv:{
+    army:P=>{P.nation('us43',{f:.55});},
+    navy:P=>{P.nation('us43',{f:.55});},
+    duster:P=>{P.reg(P.R);},
+    airshow:P=>{P.reg(P.W);},
+    green:P=>{P.reg(P.GD);}}};
+    T.spirit={cfg:{f:.62,Hw:1.6,wx:6},lv:{
+    nyp:P=>{P.reg(P.K,{str:'N-X-211'});P.wreg(P.K,{str:'NX-211'});P.say('SPIRIT OF ST. LOUIS',P.K,{f:.2,H:.55,y:.1});},}};
+  T.stagger={cfg:{f:.5,nf:.5,Hw:1.4,wx:5.5,lim:2.4,wr:1.4,civ:1},lv:{
+    yellow:P=>{P.reg(P.K);P.wreg(P.K);},
+    army:P=>{P.nation('us43',{f:.55});},
+    navy:P=>{P.nation('us43',{f:.55});},
+    maroon:P=>{P.reg(P.GD);P.wreg(P.GD);},
+    white:P=>{P.reg(P.NV);P.wreg(P.NV);}}};
+    T.t6={cfg:{f:.4,nf:.55,Hw:1.5,wx:6,lim:2.4,wmx:16,wr:1.6},lv:{
+    usaaf:P=>{P.nation('us43',{});},
+    harvard:P=>{P.nation('rcaf',{});},
+    snj:P=>{P.nation('us43',{});},
+    training:P=>{P.nation('usaf',{});P.say('TA-'+(100+(P.rng(P.hash('t6tr'))()*800|0)),P.K,{f:.3,H:1.1});},
+    mosquito:P=>{P.nation('usaf',{});}}};
+  T.t28={cfg:{f:.4,nf:.55,Hw:1.5,wx:6,lim:2.4,wmx:16,wr:1.6},lv:{
+    navy:P=>{P.nation('usaf',{});P.say('NAVY',P.K,{f:.3,H:.9});},
+    usaf:P=>{P.nation('usaf',{});P.say('U.S. AIR FORCE',P.K,{f:.25,H:.55});},
+    sea:P=>{P.nation('usaf',{});},
+    blue:P=>{P.nation('usaf',{});P.say('NAVY',P.W,{f:.3,H:.9});},
+    red:P=>{P.reg(P.K);}}};
+  T.f4u={cfg:{f:.4,nf:.68,Hw:1.6,wx:6,lim:2.6,wmx:14,wr:1.6},lv:{
+    gloss:P=>{P.nation('navy',{r:1.25});},
+    tricolor:P=>{P.nation('us43',{r:1.25});},
+    bluegrey:P=>{P.nation('us43',{r:1.25});},
+    faa:P=>{P.nation('rafc',{r:1.15});},
+    korea:P=>{P.nation('navy',{r:1.25});P.say('MARINES',P.W,{f:.45,H:.7});}}};
+    T.spitfire={cfg:{f:.45,nf:.45,Hw:1.5,wx:6,lim:2.4,wmx:15,wr:1.6},lv:{
+    bob:P=>{P.nation('rafc',{});},
+    dayfighter:P=>{P.nation('rafc',{});},
+    desert:P=>{P.nation('rafc',{});},
+    pru:P=>{P.nation('raf',{});},
+    pink:P=>{P.nation('raf',{});}}};
+      T.f82={cfg:{f:.4,nf:.55,Hw:1.6,wx:9,lim:2.4,wmx:20,wr:1.4},lv:{
+    metal:P=>{P.nation('usaf',{});},
+    night:P=>{P.nation('usaf',{});},
+    arctic:P=>{P.nation('usaf',{});},
+    blueband:P=>{P.nation('usaf',{});},
+    checker:P=>{P.nation('usaf',{});}}};
+  T.p47={cfg:{f:.2,nf:.33,Hw:1.6,wx:5,lim:2.4,wmx:13,wr:1.7},lv:{
+    razorback:P=>{P.nation('us43',{f:.28});P.say('42-7919',P.Y,{f:.12,H:.75});},
+    checkertail:P=>{P.nation('us43',{f:.28});},
+    pacific:P=>{P.nation('us43',{f:.28});P.say('42-22668',P.K,{f:.12,H:.75});},
+    checkernose:P=>{P.nation('us43',{f:.28});},
+    invasion:P=>{P.nation('us43',{f:.42,wing:false});}}};
   T.p38={cfg:{f:.22,nf:.2,Hw:1.5,wx:5,lim:7.6,wmx:10.5,wr:1.9},lv:{
     metal:P=>{P.nation('us43',{wing:false});P.say('42-67543',P.K,{f:.14,H:.8});},
     od:P=>{P.nation('us43',{wing:false});P.say('43-28790',P.Y,{f:.14,H:.8});P.finband(P.Y,.1,.4);},
@@ -3496,10 +4251,10 @@ function MOREPLANES(K){
   /* P-38 Lightning: drawn from a published three-view, 1:1 (see c3p_p38.js) */
   const p38=L=>P38REAL(L);
 
-  const build={champ,supercub,rebel,c185:L=>SKYWAGONREAL(L),reliant,waco,seabee:L=>SEABEEREAL(L),catalina:buildPBY,bronco:L=>BRONCOREAL(L),mustang:L=>MUSTANGREAL(L),zenith:L=>ZENITHREAL(L),storch:L=>STORCHREAL(L),courier:L=>COURIERREAL(L),goose:L=>GOOSEREAL(L),p38};
+  const build={champ,supercub,rebel,c185:L=>SKYWAGONREAL(L),reliant,waco,seabee:L=>SEABEEREAL(L),catalina:buildPBY,bronco:L=>BRONCOREAL(L),mustang:L=>MUSTANGREAL(L),zenith:L=>ZENITHREAL(L),storch:L=>STORCHREAL(L),courier:L=>COURIERREAL(L),goose:L=>GOOSEREAL(L),p38,p47:L=>P47REAL(L),f82:L=>F82REAL(L),spitfire:L=>SPITREAL(L),f4u:L=>F4UREAL(L),t28:L=>T28REAL(L),t6:L=>T6REAL(L),stagger:L=>STAGGERREAL(L),spirit:L=>SPIRITREAL(L),stearman:L=>STEARMANREAL(L),pitts:L=>PITTSREAL(L),ercoupe:L=>ERCOUPEREAL(L),c172:L=>C172REAL(L)};
   const T=(a,b,c,d)=>[a,b,c,d];
   const tunes={champ:T(1,.95,1,.98),l4:T(1,.96,.98,.98),supercub:T(1,1.02,1.04,1.05),rebel:T(1,1,1.05,1.05),courier:T(1.05,.99,.98,1.04),c185:T(1.05,1.03,1,1.02),reliant:T(1.08,1,.96,.96),
-    waco:T(1.05,1.01,1.05,1),seabee:T(1.08,.97,.95,.96),bronco:T(1.1,1.05,1.04,1.02),p38:T(1.1,1.06,1.06,1.05),goose:T(1.12,.97,.93,.94),catalina:T(1.15,.94,.9,.92)};
+    waco:T(1.05,1.01,1.05,1),seabee:T(1.08,.97,.95,.96),bronco:T(1.1,1.05,1.04,1.02),p38:T(1.1,1.06,1.06,1.05),p47:T(1.1,1.06,1.04,1.02),goose:T(1.12,.97,.93,.94),catalina:T(1.15,.94,.9,.92)};
   const types=[
     ['champ','Aeronca Champ','Aeronca Aircraft Corporation','Aeronca 7AC Champion','first flew 1944',[1.6,2.6,1.35,17.5]],
     ['l4','Piper L-4 Grasshopper','Piper Aircraft','L-4 Grasshopper','entered service 1941',[2.5,2.7,1.4,17.6]],
@@ -3512,6 +4267,18 @@ function MOREPLANES(K){
     ['seabee','Republic Seabee','Republic Aviation','RC-3 Seabee','first flew 1945',[2.4,2.5,.6,17.0]],
     ['bronco','OV-10 Bronco','North American Rockwell','OV-10 Bronco','first flew 16 July 1965',[1.6,2.2,1.0,17.5]],
     ['p38','P-38 Lightning','Lockheed','P-38 Lightning','first flew 27 January 1939',[1.6,2.5,-1.15,17.5]],
+    ["c172", "Cessna 172 Skyhawk", "Cessna Aircraft", "172F Skyhawk", "first flew June 1955", [1.0, 2.4, 1.4, 17.3]],
+    ["ercoupe", "Ercoupe 415", "ERCO", "Ercoupe 415-C", "first flew October 1937", [2.4, 2.9, 1.4, 17.3]],
+    ["pitts", "Pitts Special", "Pitts Aviation Enterprises", "Pitts S-2 Special", "first flew September 1944", [1.6, 3.2, 0.9, 17.3]],
+    ["stearman", "Boeing-Stearman Kaydet", "Boeing (Stearman)", "Model 75 / N2S-3 Kaydet", "first flew December 1933", [1.8, 2.6, 0.6, 17.3]],
+    ["spirit", "The Spirit of St. Louis", "Ryan Airlines", "Ryan NYP", "first flew 28 April 1927", [2.0, 2.6, 0.6, 17.3]],
+    ["stagger", "Beechcraft Staggerwing", "Beech Aircraft", "Model D17S Staggerwing", "first flew 4 November 1932", [1.9, 2.5, 0.5, 17.3]],
+    ["t6", "T-6 Texan", "North American Aviation", "AT-6 / T-6 Texan", "first flew 1 April 1935", [1.0, 3.2, 0.3, 17.3]],
+    ["t28", "T-28 Trojan", "North American Aviation", "T-28B Trojan", "first flew 26 September 1949", [0.8, 3.1, -0.6, 17.3]],
+    ["f4u", "F4U Corsair", "Vought", "F4U-1A Corsair", "first flew 29 May 1940", [2.5, 3.0, -0.3, 17.3]],
+    ["spitfire", "Supermarine Spitfire", "Supermarine", "Spitfire Mk II", "first flew 5 March 1936", [2.5, 3.0, -0.3, 17.3]],
+    ["f82", "F-82 Twin Mustang", "North American Aviation", "F-82B Twin Mustang", "first flew 15 June 1945", [2.5, 3.0, -0.3, 17.3]],
+    ['p47','P-47 Thunderbolt','Republic Aviation','P-47D Thunderbolt','first flew 6 May 1941',[3.0,3.1,-.1,18.3]],
     ['goose','Grumman Goose','Grumman','G-21 Goose','first flew 29 May 1937',[1.4,3.0,1.2,17.5]],
     ['catalina','PBY Catalina','Consolidated Aircraft','PBY-5A Catalina','first flew 21 March 1935',[2.4,2.6,.2,17.5]]];
   return{build,tunes,types};
@@ -3647,7 +4414,128 @@ function MORELIVERIES(coat){
     coat('night','Night Black',[[.06,.06,.07],GREY],{base:[.06,.06,.07],under:[.06,.06,.07],wing:[.06,.06,.07],wingUnder:[.06,.06,.07],tip:[.06,.06,.07],nose:[.06,.06,.07],tail:[.06,.06,.07],spinner:[.06,.06,.07],hub:[.06,.06,.07],propTip:GREY}),
     coat('recon','Photo-Recon Blue',[[.36,.52,.68],BLACK],{base:[.36,.52,.68],under:[.36,.52,.68],wing:[.36,.52,.68],wingUnder:[.36,.52,.68],tip:[.36,.52,.68],nose:[.36,.52,.68],tail:[.36,.52,.68],spinner:[.36,.52,.68],hub:[.36,.52,.68],propTip:BLACK}),
     coat('rednose','Metal with Red Spinners',[[.64,.665,.69],RED],{nose:RED,spinner:RED,rudder:RED,tip:RED,hub:RED,propTip:RED})];
-  return{champ,l4,supercub,rebel,courier,c185,reliant,waco,seabee,goose,catalina,bronco,p38};
+  /* ----- P-47D Thunderbolt (razorback) ----- */
+  const MGRN=[.13,.20,.085],NGRY=[.40,.42,.43],NM=[.63,.655,.69],NM2=[.55,.575,.61],WHI=[.92,.92,.89],BLKP=[.04,.04,.045];
+  const p47=[
+    /* the Eighth Air Force in 1943: olive drab over neutral grey, with the white nose band and tail bands that told it from an Fw 190 */
+    coat('razorback','Razorback Olive Drab',[OLIVE,MGRN,WHI],{upper:OLIVE,camo:MGRN,under:NGRY,nose:WHI,noseTo:112,spinner:OLIVE,finBands:[[58,76]],stabBands:[[92,116]],propTip:YELLOW}),
+    /* the 325th Fighter Group in Italy: black and yellow checks across the fin, rudder and tailplanes */
+    coat('checkertail','Checkertail Clan',[OLIVE,YELLOW,BLACK],{upper:OLIVE,under:NGRY,tail:YELLOW,stab:YELLOW,spinner:OLIVE,propTip:YELLOW,
+      decor:(g,M)=>{checks(M.FIN,.95,q=>M.finTile(q,BLKP));checks(M.STAB,.95,q=>M.stabTile(q,BLKP));}}),
+    /* the 348th Fighter Group in New Guinea: Southwest Pacific white tail and wing leading edges, the squadron colours across the fin tip */
+    coat('pacific','Pacific White Tail',[OLIVE,MGRN,WHI],{upper:OLIVE,camo:MGRN,under:NGRY,tail:WHI,stab:WHI,tailFus:true,tailFrom:690,lead:WHI,spinner:OLIVE,propTip:YELLOW,
+      decor:(g,M)=>{const fin=M.FIN,bands=[[14,28,[.75,.08,.06]],[28,42,[.95,.72,.05]],[42,56,[.06,.18,.55]]];
+        for(const[a,b,c]of bands)M.fin(fin.filter(([h])=>h>=M.HY(b)-1e-6).map(([h,s2])=>[Math.min(h,M.HY(a)),s2]),c);}}),
+    /* the 78th Fighter Group at Duxford in 1944: bare metal, an olive drab anti-glare panel and the black and white checkerboard cowling */
+    coat('checkernose','Checkerboard Nose',[NM,BLACK,WHI],{upper:NM,under:NM2,wingUnder:NM2,metal:true,antiglare:OLIVE,nose:BLKP,checkCol:WHI,checks:176,rudder:BLKP,spinner:NM,frame:NM2,mast:NM,propTip:YELLOW}),
+    /* the Ninth Air Force over Normandy, June 1944: black and white invasion stripes round the wings and the rear fuselage */
+    coat('invasion','D-Day Invasion Stripes',[OLIVE,MGRN,WHI],{upper:OLIVE,camo:MGRN,under:NGRY,invasion:true,spinner:OLIVE,propTip:YELLOW})];
+  /*LV c172*/
+  /* ----- Cessna 172 Skyhawk: the factory schemes of the 1960s, and the kinds of paint it has worn since ----- */
+  const c172=[
+    coat('classic','Skyhawk White & Blue',[WHITE,[.10,.25,.60]],{base:WHITE,stripes:[{col:[.10,.25,.60],s0:1.4,s1:22,lo:.32,hi:.44},{col:[.10,.25,.60],s0:4,s1:22,lo:.47,hi:.5}],tail:WHITE,rudder:WHITE,finStripes:[{col:[.10,.25,.60],h0:7.6,h1:8.0}],spinner:[.10,.25,.60],pant:WHITE}),
+    coat('sunset','White & Sunset Red',[WHITE,RED,GOLD],{base:WHITE,stripes:[{col:RED,s0:1.4,s1:22,lo:.3,hi:.42},{col:GOLD,s0:4,s1:22,lo:.44,hi:.48}],finStripes:[{col:RED,h0:7.4,h1:8.2}],spinner:RED,pant:RED}),
+    coat('cap','Civil Air Patrol',[WHITE,[.05,.12,.40],RED],{base:WHITE,nose:[.05,.12,.40],stripes:[{col:[.05,.12,.40],s0:1.4,s1:22,lo:.36,hi:.47},{col:RED,s0:1.4,s1:22,lo:.3,hi:.34}],rudder:[.05,.12,.40],spinner:WHITE,pant:[.05,.12,.40]}),
+    coat('bush','Alaska Bush Yellow',[[.98,.78,.10],BLACK],{base:[.98,.78,.10],wing:[.98,.78,.10],stripes:[{col:BLACK,s0:1.4,s1:22,lo:.4,hi:.46}],tips:BLACK,tipsLen:1.2,spinner:BLACK,pant:BLACK}),
+    coat('school','Flight School Navy & Gold',[NAVY,GOLD,WHITE],{base:WHITE,under:NAVY,demark:-.15,stripes:[{col:GOLD,s0:1.4,s1:22,lo:.4,hi:.44}],tail:NAVY,stab:WHITE,spinner:GOLD,pant:NAVY})];
+  /*LV end c172*/
+  /*LV ercoupe*/
+  /* ----- Ercoupe 415: bare metal from the factory, and the bright two-tones owners have given it since ----- */
+  const ercoupe=[
+    coat('polished','Polished Aluminium & Red',[SILVER,RED],{base:[.72,.74,.76],stripes:[{col:RED,s0:.6,s1:18.6,lo:[[.6,.42],[18.6,.5]],hi:[[.6,.56],[18.6,.62]]}],nose:RED,noseTo:2.3,tail:RED,spinner:RED}),
+    coat('cream','Cream & Forest Green',[CREAM,FOREST],{base:CREAM,wing:CREAM,stripes:[{col:FOREST,s0:.6,s1:18.6,lo:.42,hi:.58}],tail:FOREST,spinner:FOREST,tips:FOREST,tipsLen:1.5}),
+    coat('sky','Sky Blue & White',[[.45,.68,.88],WHITE],{base:WHITE,nose:[.45,.68,.88],noseTo:3.5,under:[.45,.68,.88],tail:[.45,.68,.88],spinner:WHITE,stripes:[{col:[.10,.25,.60],s0:3.5,s1:18.6,lo:.5,hi:.55}]}),
+    coat('yellow','Buttercup Yellow',[[.98,.80,.18],[.36,.20,.08]],{base:[.98,.80,.18],wing:[.98,.80,.18],stripes:[{col:[.36,.20,.08],s0:.6,s1:18.6,lo:.44,hi:.52}],tail:[.36,.20,.08],spinner:[.36,.20,.08]}),
+    coat('navy','Navy Blue & White',[NAVY,WHITE],{base:WHITE,nose:NAVY,noseTo:3.5,stripes:[{col:NAVY,s0:3.5,s1:18.6,lo:.36,hi:.5}],tail:NAVY,spinner:NAVY})];
+  /*LV end ercoupe*/
+  /*LV pitts*/
+  /* ----- Pitts Special: the sunburst it is known for, and the other bold aerobatic schemes ----- */
+  const pitts=[
+    coat('sunburst','Red & White Sunburst',[RED,WHITE],{base:RED,wing:RED,sunburst:{col:WHITE,n:13},wing2:RED,stripes:[{col:WHITE,s0:2,s1:16,lo:.46,hi:.52}],tail:RED,finStripes:[{col:WHITE,h0:6.6,h1:6.9},{col:WHITE,h0:7.1,h1:7.3}],spinner:WHITE,pant:RED,strut:WHITE}),
+    coat('bluesun','Blue & White Sunburst',[BLUE,WHITE],{base:[.06,.22,.60],wing:[.06,.22,.60],sunburst:{col:WHITE,n:13},stripes:[{col:WHITE,s0:2,s1:16,lo:.46,hi:.52}],spinner:WHITE,pant:[.06,.22,.60],strut:WHITE}),
+    coat('checker','Black & Yellow Checker',[BLACK,YELLOW],{base:[.04,.04,.045],wing:YELLOW,wing2:YELLOW,nose:YELLOW,checks:true,checkCol:[.04,.04,.045],noseTo:3.2,tail:YELLOW,spinner:YELLOW,pant:[.04,.04,.045],strut:[.04,.04,.045]}),
+    coat('stars','Stars & Stripes',[WHITE,RED,NAVY],{base:WHITE,wing:WHITE,wingStripes:[{col:RED,x0:1.5,x1:2.3},{col:RED,x0:3.3,x1:4.1},{col:RED,x0:5.1,x1:5.9},{col:RED,x0:6.9,x1:7.7}],nose:NAVY,noseTo:4,tail:NAVY,spinner:RED,pant:NAVY,strut:RED}),
+    coat('gold','Black & Gold',[BLACK,GOLD],{base:[.04,.04,.045],wing:[.04,.04,.045],sunburst:{col:GOLD,n:13},stripes:[{col:GOLD,s0:2,s1:16,lo:.46,hi:.52}],spinner:GOLD,pant:[.04,.04,.045],strut:GOLD,tips:GOLD,tipsLen:.8})];
+  /*LV end pitts*/
+  /*LV stearman*/
+  /* ----- Boeing-Stearman Kaydet: the Army and Navy trainer colours, and its life after the war ----- */
+  const ARMYBLUE=[.10,.22,.62],CHROME=[.98,.70,.05];
+  const stearman=[
+    coat('army','Army PT-17 Blue & Yellow',[ARMYBLUE,CHROME,RED],{base:ARMYBLUE,wing:CHROME,wing2:CHROME,tail:CHROME,stab:CHROME,rudder:RED,spinner:CHROME,strut:CHROME,gearCol:ARMYBLUE,
+      decor:(g,M)=>{const F=M.FIN;if(!F.length)return;const ins=(p,a,b)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>b)!==(yj>b)&&a<(xj-xi)*(b-yi)/(yj-yi)+xi)c=!c;}return c;};
+        const h0=Math.min(...F.map(p=>p[0])),h1=Math.max(...F.map(p=>p[0])),s0=Math.min(...F.map(p=>p[1])),s1=Math.max(...F.map(p=>p[1])),hg=s0+(s1-s0)*.56,st=.1;
+        for(let h=h0;h<h1;h+=st)for(let s=hg;s<s1;s+=st){if(!ins(F,h+st/2,s+st/2))continue;const k=Math.floor((h-h0)/((h1-h0)/13));
+          M.finTile([[h,s],[h+st,s],[h+st,s+st],[h,s+st]],s<hg+(s1-hg)*.33?ARMYBLUE:(k%2?WHITE:RED));}}}),
+    coat('navy','Navy Yellow Peril',[CHROME,SILVER],{base:CHROME,wing:CHROME,wing2:CHROME,tail:CHROME,spinner:SILVER,strut:CHROME,nose:SILVER,noseTo:2.6}),
+    coat('duster','Crop Duster Red & Cream',[CREAM,RED],{base:CREAM,wing:RED,wing2:RED,tail:RED,stripes:[{col:RED,s0:2.6,s1:23,lo:.42,hi:.56}],spinner:RED,strut:CREAM}),
+    coat('airshow','Airshow Red & White',[RED,WHITE],{base:RED,wing:WHITE,wing2:WHITE,wingStripes:[{col:RED,x0:13.5,x1:16.2},{col:RED,x0:13.5,x1:16.2,wing:1}],tail:WHITE,rudder:RED,spinner:WHITE,strut:RED}),
+    coat('green','Forest Green & Gold',[FOREST,GOLD],{base:FOREST,wing:CREAM,wing2:CREAM,tail:FOREST,stripes:[{col:GOLD,s0:2.6,s1:23,lo:.5,hi:.54}],spinner:GOLD,strut:GOLD})];
+  /*LV end stearman*/
+  /*LV spirit*/
+  /* ----- Ryan NYP: the one aeroplane, in its doped silver ----- */
+  const spirit=[
+    coat('nyp','NX-211 Silver',[[.80,.81,.80],[.70,.72,.74]],{base:[.80,.81,.80],wing:[.80,.81,.80],nose:[.70,.72,.74],noseTo:6.0,spinner:[.70,.72,.74]})];
+  /*LV end spirit*/
+  /*LV stagger*/
+  /* ----- Beechcraft Staggerwing: Beech yellow, the wartime Army and Navy versions, and the rich colours of its private owners ----- */
+  const stagger=[
+    coat('yellow','Beech Yellow',[[.95,.80,.12],BLACK],{base:[.95,.80,.12],wing:[.95,.80,.12],wing2:[.95,.80,.12],stripes:[{col:BLACK,s0:3,s1:22,lo:[[3,.55],[22,.6]],hi:[[3,.6],[22,.64]]}],nose:BLACK,noseTo:1.6,spinner:[.70,.72,.74],pant:[.95,.80,.12]}),
+    coat('army','Army UC-43 Olive Drab',[OLIVE,[.50,.53,.55]],{base:OLIVE,under:[.50,.53,.55],wing:OLIVE,wing2:OLIVE,wingUnder:[.50,.53,.55],spinner:OLIVE,pant:OLIVE}),
+    coat('navy','Navy GB-2 Blue-Grey',[[.40,.48,.55],[.70,.72,.74]],{base:[.40,.48,.55],under:[.70,.72,.74],wing:[.40,.48,.55],wing2:[.40,.48,.55],wingUnder:[.70,.72,.74],spinner:[.40,.48,.55],pant:[.40,.48,.55]}),
+    coat('maroon','Maroon & Gold',[MAROON,GOLD],{base:MAROON,wing:MAROON,wing2:MAROON,stripes:[{col:GOLD,s0:3,s1:22,lo:.55,hi:.6}],spinner:GOLD,pant:MAROON,tips:GOLD,tipsLen:.9}),
+    coat('white','White & Royal Blue',[WHITE,[.10,.20,.55]],{base:WHITE,wing:WHITE,wing2:WHITE,stripes:[{col:[.10,.20,.55],s0:3,s1:22,lo:.4,hi:.52}],nose:[.10,.20,.55],noseTo:1.6,tail:WHITE,rudder:[.10,.20,.55],spinner:[.10,.20,.55],pant:[.10,.20,.55]})];
+  /*LV end stagger*/
+  /*LV t6*/
+  /* ----- T-6 Texan / Harvard: wartime metal, Navy and Canadian trainer yellow, post-war Air Force bands and the Korean "Mosquito" ----- */
+  const T6Y=[.98,.72,.05];
+  const t6=[
+    coat('usaaf','USAAF Natural Metal',[[.72,.74,.76],BLACK],{base:[.72,.74,.76],antiglare:OLIVE,spinner:[.72,.74,.76]}),
+    coat('harvard','RCAF Harvard Yellow',[T6Y,BLACK],{base:T6Y,wing:T6Y,antiglare:BLACK,spinner:T6Y}),
+    coat('snj','Navy SNJ Yellow Wings',[[.72,.74,.76],T6Y],{base:[.72,.74,.76],wing:T6Y,wingUnder:T6Y,tail:T6Y,antiglare:OLIVE,spinner:T6Y}),
+    coat('training','Air Force Training Bands',[[.72,.74,.76],[.98,.75,.05]],{base:[.72,.74,.76],wingStripes:[{col:[.98,.75,.05],x0:13,x1:15}],stripes:[{col:[.98,.75,.05],s0:20,s1:21.5,lo:0,hi:1}],tips:[.98,.75,.05],tipsLen:1.4,antiglare:OLIVE,spinner:[.98,.75,.05]}),
+    coat('mosquito','Korean Mosquito',[[.72,.74,.76],BLACK],{base:[.72,.74,.76],antiglare:BLACK,spinner:BLACK})];
+  /*LV end t6*/
+  /*LV t28*/
+  /* ----- T-28 Trojan: Navy training white and orange, Air Force silver, and the counter-insurgency camouflage of the AT-28D ----- */
+  const INTO=[.95,.32,.05];
+  const t28=[
+    coat('navy','Navy White & International Orange',[WHITE,INTO],{base:WHITE,nose:INTO,noseTo:3.2,tips:INTO,tipsLen:2.4,tipsTail:true,stripes:[{col:INTO,s0:21,s1:23,lo:0,hi:1}],spinner:WHITE}),
+    coat('usaf','Air Force Silver & Day-Glo',[[.72,.74,.76],INTO],{base:[.72,.74,.76],antiglare:OLIVE,tips:INTO,tipsLen:2,stripes:[{col:INTO,s0:20,s1:22,lo:0,hi:1}],finStripes:[{col:INTO,h0:9.5,h1:11}],spinner:[.72,.74,.76]}),
+    coat('sea','South-East Asia Camouflage',[[.46,.40,.27],[.20,.27,.15]],{base:[.20,.27,.15],camo:[[.46,.40,.27],[.10,.18,.10]],under:[.70,.72,.68],wingUnder:[.70,.72,.68],spinner:[.20,.27,.15]}),
+    coat('blue','Navy Gloss Sea Blue',[[.08,.14,.28],WHITE],{base:[.08,.14,.28],spinner:WHITE}),
+    coat('red','Airshow Red & White',[RED,WHITE],{base:WHITE,nose:RED,noseTo:4.5,wing:WHITE,tips:RED,tipsLen:3,tipsTail:true,tail:RED,stripes:[{col:RED,s0:4.5,s1:28,lo:.42,hi:.5}],spinner:RED})];
+  /*LV end t28*/
+  /*LV f4u*/
+  /* ----- F4U Corsair: the early blue-grey, the 1943 tricolour, the glossy sea blue of 1944 on, and the Fleet Air Arm's ----- */
+  const SEAB=[.10,.17,.30],INTB=[.33,.42,.55],GSB=[.06,.10,.22];
+  const f4u=[
+    coat('gloss','Glossy Sea Blue',[GSB,WHITE],{base:GSB,wing:GSB,spinner:GSB,propTip:YELLOW}),
+    coat('tricolor','1943 Tricolour',[SEAB,INTB,WHITE],{base:SEAB,under:WHITE,demark:-.2,wing:SEAB,wingUnder:WHITE,tail:INTB,spinner:SEAB}),
+    coat('bluegrey','Blue-Grey over Light Grey',[[.36,.43,.52],[.72,.73,.74]],{base:[.36,.43,.52],under:[.72,.73,.74],wing:[.36,.43,.52],wingUnder:[.72,.73,.74],spinner:[.36,.43,.52]}),
+    coat('faa','Fleet Air Arm Sea Grey',[[.22,.25,.28],[.30,.36,.33],[.72,.78,.70]],{base:[.30,.36,.33],camo:[[.22,.25,.28]],under:[.72,.78,.70],wing:[.30,.36,.33],wingUnder:[.72,.78,.70],spinner:[.72,.78,.70]}),
+    coat('korea','Korea Gloss Blue & Red Nose',[GSB,RED],{base:GSB,wing:GSB,nose:RED,noseTo:2.6,spinner:RED})];
+  /*LV end f4u*/
+  /*LV spitfire*/
+  /* ----- Spitfire: Battle of Britain earth and green, the 1941 day fighter greys, desert, photo-reconnaissance blue and pink ----- */
+  const DE=[.36,.29,.17],DGR=[.20,.25,.14],SKY=[.66,.72,.60],OG=[.42,.44,.45],MSG=[.58,.60,.61];
+  const spitfire=[
+    coat('bob','Battle of Britain',[DGR,DE,SKY],{base:DGR,camo:[DE],under:SKY,wing:DGR,wingUnder:SKY,spinner:SKY,stripes:[{col:SKY,s0:23.5,s1:24.5,lo:0,hi:1}]}),
+    coat('dayfighter','1941 Day Fighter Grey',[DGR,OG,MSG],{base:OG,camo:[DGR],under:MSG,wing:OG,wingUnder:MSG,spinner:SKY,stripes:[{col:SKY,s0:23.5,s1:24.5,lo:0,hi:1}],lead:[.95,.75,.05]}),
+    coat('desert','Desert Earth & Stone',[[.70,.58,.38],DE,[.45,.62,.78]],{base:[.70,.58,.38],camo:[DE],under:[.45,.62,.78],wing:[.70,.58,.38],wingUnder:[.45,.62,.78],spinner:[.70,.58,.38]}),
+    coat('pru','Photo-Recon Blue',[[.36,.48,.62],BLACK],{base:[.36,.48,.62],wing:[.36,.48,.62],spinner:[.36,.48,.62]}),
+    coat('pink','Photo-Recon Pink',[[.86,.74,.74],BLACK],{base:[.86,.74,.74],wing:[.86,.74,.74],spinner:[.86,.74,.74]})];
+  /*LV end spitfire*/
+  /*LV f82*/
+  /* ----- F-82 Twin Mustang: bare metal, the black of the Korean War night fighters, and the Alaskan arctic red ----- */
+  const NMF=[.66,.68,.71];
+  const f82=[
+    coat('metal','Natural Metal, Red Trim',[NMF,RED,OLIVE],{stars:{fus:{s:26,r:.85},wing:{x:19,s:15.3,r:1.3}},base:NMF,antiglare:OLIVE,nose:RED,noseTo:2.2,tips:RED,tipsLen:1.6,finStripes:[{col:RED,h0:8.2,h1:9.0}],stripes:[{col:RED,s0:29,s1:30,lo:0,hi:1}],spinner:RED,propTip:YELLOW}),
+    coat('night','Korea Night Fighter Black',[[.05,.05,.06],RED],{base:[.05,.05,.06],wing:[.05,.05,.06],nose:RED,noseTo:1.4,finStripes:[{col:RED,h0:8.2,h1:8.8}],spinner:RED,frame:[.05,.05,.06],propTip:YELLOW}),
+    coat('arctic','Alaska Arctic Red',[NMF,RED,BLACK],{stars:{fus:{s:26,r:.85},wing:{x:19,s:15.3,r:1.3}},base:NMF,antiglare:BLACK,tail:RED,tailFus:33,tips:RED,tipsLen:3,tipsTail:true,nose:RED,noseTo:2.2,spinner:RED,propTip:YELLOW}),
+    coat('blueband','Air Defense Blue Bands',[NMF,[.10,.25,.65],YELLOW],{stars:{fus:{s:26,r:.85},wing:{x:19,s:15.3,r:1.3}},base:NMF,antiglare:OLIVE,nose:[.10,.25,.65],noseTo:4.5,stripes:[{col:[.10,.25,.65],s0:28,s1:30,lo:0,hi:1},{col:YELLOW,s0:30,s1:30.5,lo:0,hi:1}],tips:[.10,.25,.65],tipsLen:1.6,finStripes:[{col:[.10,.25,.65],h0:8.2,h1:9.0}],spinner:[.10,.25,.65]}),
+    coat('checker','Black & Yellow Checker Nose',[NMF,BLACK,YELLOW],{stars:{fus:{s:26,r:.85},wing:{x:19,s:15.3,r:1.3}},base:NMF,antiglare:OLIVE,nose:BLACK,checks:true,checkCol:YELLOW,noseTo:3.2,tips:YELLOW,tipsLen:1.6,finStripes:[{col:YELLOW,h0:8.2,h1:9.0}],spinner:YELLOW})];
+  /*LV end f82*/
+  return{champ,l4,supercub,rebel,courier,c185,reliant,waco,seabee,goose,catalina,bronco,p38,p47,f82,spitfire,f4u,t28,t6,stagger,spirit,stearman,pitts,ercoupe,c172};
 }
 /* ---------- paint ----------
    Five schemes for each aeroplane: the one it came with, then four more drawn from the kinds of paint the real type has
@@ -4246,31 +5134,33 @@ const PLANES=(function(){
     for(const k in ext){const e=ext[k];pts.push([e[1],e[2],e[3]]);if(e[1]>.6)pts.push([-e[1],e[2],e[3]]);}
     return pts;};
   /* real wingspans in feet, J-3 Cub as the measure of one */
-  const REAL_SPAN={j3:35.25,champ:35,l4:35.25,supercub:35.2,carbon:34.25,kitfox:30.67,zenith:29.8,rebel:30,storch:46.75,courier:39,beaver:48,c185:35.83,waco:30,reliant:41.6,seabee:37.67,otter:65,goose:49,bronco:40,mustang:37,p38:52,catalina:104};
+  const REAL_SPAN={j3:35.25,champ:35,l4:35.25,supercub:35.2,carbon:34.25,kitfox:30.67,zenith:29.8,rebel:30,storch:46.75,courier:39,beaver:48,c185:35.83,waco:30,reliant:41.6,seabee:37.67,otter:65,goose:49,bronco:40,mustang:37,p38:52,p47:40.75,f82:51.25,spitfire:36.83,f4u:41.0,t28:40.08,t6:42.02,stagger:32,spirit:46,stearman:32.17,pitts:20.16,ercoupe:30,c172:36.17,catalina:104};
   /* speed and handling, the J-3 Cub as the measure of one. Cruise speed in mph and how nimble the real aeroplane is in roll (J-3 = 1).
      The fast ones are eased above 1.5x so that they still feel fast but can be flown on a river; the handling is pulled
      towards 1 as well (60% of the real gap in roll, 50% in pitch), so that the heavy ones are slow to turn but not helpless. */
-  const CRUISE={j3:75,champ:85,l4:78,supercub:100,carbon:115,kitfox:105,zenith:100,rebel:100,storch:95,courier:140,beaver:143,c185:148,waco:110,reliant:128,seabee:108,otter:160,goose:150,bronco:240,mustang:275,p38:275,catalina:115};
-  const NIMBLE={j3:1,champ:1,l4:1,supercub:1.25,carbon:1.5,kitfox:1.45,zenith:1.4,rebel:1.3,storch:.85,courier:.8,beaver:.75,c185:.9,waco:1.5,reliant:.75,seabee:.7,otter:.75,goose:.7,bronco:1.4,mustang:2.2,p38:1.7,catalina:.6};
+  const CRUISE={j3:75,champ:85,l4:78,supercub:100,carbon:115,kitfox:105,zenith:100,rebel:100,storch:95,courier:140,beaver:143,c185:148,waco:110,reliant:128,seabee:108,otter:160,goose:150,bronco:240,mustang:275,p38:275,p47:270,f82:286,spitfire:300,f4u:300,t28:203,t6:170,stagger:202,spirit:110,stearman:96,pitts:152,ercoupe:105,c172:140,catalina:115};
+  const NIMBLE={j3:1,champ:1,l4:1,supercub:1.25,carbon:1.5,kitfox:1.45,zenith:1.4,rebel:1.3,storch:.85,courier:.8,beaver:.75,c185:.9,waco:1.5,reliant:.75,seabee:.7,otter:.75,goose:.7,bronco:1.4,mustang:2.2,p38:1.7,p47:1.9,f82:1.6,spitfire:2.1,f4u:1.9,t28:1.6,t6:1.5,stagger:1.2,spirit:0.8,stearman:1.1,pitts:2.0,ercoupe:1.15,c172:1.1,catalina:.6};
   const speedOf=id=>{const r=CRUISE[id]/CRUISE.j3;let e=r>1.5?1.5+(r-1.5)*.3:r;if(e>1.6)e=1.6+(e-1.6)*.15;return Math.round(e*100)/100;}; /* eased above 1.5x, and very little more above 1.6x */
-  const rollOf=id=>Math.round((1+(NIMBLE[id]-1)*.6)*100)/100,pitchOf=id=>Math.round((1+(NIMBLE[id]-1)*.5)*100)/100;
+  /* every type turns about as tightly as the J-3 and banks about as briskly: the nimble ones get only a small edge (a tenth at most),
+   the heavy ones lose a little. The turn itself is scaled to the speed (flyStep, simStep), so a fast type does not swing wide */
+const rollOf=id=>Math.round(clamp(1+(NIMBLE[id]-1)*.08,.96,1.1)*100)/100,pitchOf=id=>Math.round(clamp(1+(NIMBLE[id]-1)*.06,.97,1.08)*100)/100;
   /* real lengths in feet: the models are built to one pattern (about 23 ft long on 34 ft of span), so a plane whose real length against
      its span is quite different has its fuselage stretched, nose and tail, between the wing and the two ends (the wing, the
      engine and the tail feathers keep their own shape). Only where the proportion is out by 4.5% or more. */
-  const REAL_LEN={j3:22.4,champ:21.5,l4:22.4,supercub:22.6,carbon:22.75,kitfox:19.75,zenith:21.8,rebel:21.3,storch:32.5,courier:30.7,beaver:30.25,c185:25.75,waco:23.9,reliant:27.9,seabee:27.9,otter:51.75,goose:38.5,bronco:41.6,mustang:32.25,p38:37.8,catalina:63.8};
+  const REAL_LEN={j3:22.4,champ:21.5,l4:22.4,supercub:22.6,carbon:22.75,kitfox:19.75,zenith:21.8,rebel:21.3,storch:32.5,courier:30.7,beaver:30.25,c185:25.75,waco:23.9,reliant:27.9,seabee:27.9,otter:51.75,goose:38.5,bronco:41.6,mustang:32.25,p38:37.8,p47:36.1,f82:38.08,spitfire:29.92,f4u:33.33,t28:33,t6:29.5,stagger:26.83,spirit:27.58,stearman:24.75,pitts:18.75,ercoupe:20.17,c172:26.9,catalina:63.8};
   const AFT={bronco:.85}; /* the share of the change that goes behind the wing (the booms of the Bronco) */
   const smooth=t=>t*t*(3-2*t);
   function fitMap(bounds,f,aft){
     const{z0,z1,wz0,wz1}=bounds,L=z1-z0,D=(f-1)*L,Da=D*aft,Dn=D*(1-aft),ra=wz0-.5*(wz0-z0),rn=wz1+.5*(z1-wz1);
     return z=>z<wz0?z-Da*smooth(Math.min(1,(wz0-z)/(wz0-ra))):z>wz1?z+Dn*smooth(Math.min(1,(z-wz1)/(rn-wz1))):z;}
   const boundsOf=geo=>{let z0=1e9,z1=-1e9,w0=1e9,w1=-1e9;const v=geo.v;for(let i=0;i<v.length;i+=10){const z=v[i+2];z0=Math.min(z0,z);z1=Math.max(z1,z);if(Math.abs(v[i])>9){w0=Math.min(w0,z);w1=Math.max(w1,z);}}return{z0,z1,wz0:w0,wz1:w1};};
-  const RETRACT=new Set(['mustang','p38','bronco','goose','catalina','seabee']); /* the types whose wheels fold away: the rest have fixed gear */
+  const RETRACT=new Set(['mustang','p38','p47','f82','spitfire','f4u','t28','t6','stagger','bronco','goose','catalina','seabee']); /* the types whose wheels fold away: the rest have fixed gear */
   let J3MS=34.3;
   const type=(id,name,maker,model,first,shadow)=>{
     const liveries=LIVERIES[id],looks=[];let logged=null,zfit=null;
     const look=k=>{if(looks[k])return looks[k];const keep=mesh.log;mesh.log=[];mesh.zmap=zfit;mesh.pre=MARKS.hook(id,liveries[k]);const m=BUILD[id](liveries[k]),lg=mesh.log;mesh.log=null;mesh.zmap=null;mesh.pre=null;if(zfit){if(m.hub)m.hub=[m.hub[0],m.hub[1],zfit(m.hub[2])];if(m.hubs)m.hubs=m.hubs.map(h=>[h[0],h[1],zfit(h[2])]);if(typeof m.wheelZ==='number')m.wheelZ=zfit(m.wheelZ);if(m.amphib&&typeof m.amphib.z==='number')m.amphib={...m.amphib,z:zfit(m.amphib.z)};}if(!logged)logged=lg;ctlAttach(m,lg);mesh.log=keep;return looks[k]=m;};
     mesh.log=null;let made=look(0);
-    if(id!=='j3'&&id!=='bronco'&&id!=='seabee'&&id!=='c185'&&id!=='mustang'&&id!=='zenith'&&id!=='storch'&&id!=='courier'&&id!=='goose'){const b0=boundsOf(logged.reduce((a,b)=>b.v.length>a.v.length?b:a)),spanM=(()=>{let x=0;for(const g of logged)for(let i=0;i<g.v.length;i+=10)x=Math.max(x,Math.abs(g.v[i]));return 2*x;})(),
+    if(id!=='j3'&&id!=='bronco'&&id!=='seabee'&&id!=='c185'&&id!=='mustang'&&id!=='p47'&&id!=='f82'&&id!=='spitfire'&&id!=='f4u'&&id!=='t28'&&id!=='t6'&&id!=='stagger'&&id!=='spirit'&&id!=='stearman'&&id!=='pitts'&&id!=='ercoupe'&&id!=='c172'&&id!=='zenith'&&id!=='storch'&&id!=='courier'&&id!=='goose'){const b0=boundsOf(logged.reduce((a,b)=>b.v.length>a.v.length?b:a)),spanM=(()=>{let x=0;for(const g of logged)for(let i=0;i<g.v.length;i+=10)x=Math.max(x,Math.abs(g.v[i]));return 2*x;})(),
         f=(REAL_LEN[id]/REAL_SPAN[id])/((b0.z1-b0.z0)/spanM);
       if(Math.abs(f-1)>=.045&&isFinite(b0.wz0)){zfit=fitMap(b0,f,AFT[id]||.65);looks.length=0;logged=null;made=look(0);}}
     const body=logged.reduce((a,b)=>b.v.length>a.v.length?b:a),T=TUNES[id]||[1,1,1,1],hull=hullOf(body);
@@ -4297,10 +5187,10 @@ const SCM=t=>scaleAbout(t.tune.scale),HSM=()=>scaleAbout(plane().tune.hit);
 /* ---------- the hangar ----------
    A pilot starts with the J-3. The others are unlocked one at a time, in this order, with plane coins; the logbook pays
    one for every COIN_NM nautical miles in it. What has been bought, and what it cost, are the pilot's own. */
-const COIN_NM=3;
+const COIN_NM=4;
 /* five tiers, unlocked in this order; tier 1 costs 1 coin each (the J-3 is free), tier 2 two or three, tier 3 four or five, tier 4 five or six, tier 5 eight */
-const TIERS=[['j3', 'champ', 'l4', 'supercub', 'carbon'], ['kitfox', 'zenith', 'rebel', 'storch', 'courier'], ['beaver', 'c185', 'waco', 'reliant', 'seabee'], ['otter', 'goose', 'bronco'], ['mustang', 'p38', 'catalina']];
-const PRICES=[['j3',0],['champ',1],['l4',1],['supercub',1],['carbon',1],['kitfox',2],['zenith',2],['rebel',2],['storch',3],['courier',3],['beaver',4],['c185',4],['waco',4],['reliant',5],['seabee',5],['otter',5],['goose',6],['bronco',6],['mustang',8],['p38',8],['catalina',8]];
+const TIERS=[['j3', 'champ', 'l4', 'supercub', 'carbon', 'c172', 'ercoupe'], ['kitfox', 'zenith', 'rebel', 'storch', 'courier', 'pitts', 'stearman'], ['beaver', 'c185', 'waco', 'reliant', 'seabee', 'spirit', 'stagger'], ['otter', 'goose', 'bronco', 't6', 't28'], ['mustang', 'p38', 'p47', 'catalina', 'f4u', 'spitfire', 'f82']];
+const PRICES=[['j3',0],['champ',1],['l4',1],['supercub',1],['carbon',1],['ercoupe',1],['c172',1],['kitfox',2],['zenith',2],['rebel',2],['stearman',2],['storch',3],['courier',3],['pitts',3],['beaver',4],['c185',4],['waco',4],['spirit',4],['reliant',5],['seabee',5],['stagger',5],['otter',5],['t6',5],['goose',6],['bronco',6],['t28',6],['mustang',8],['p38',8],['p47',8],['f82',8],['spitfire',8],['f4u',8],['catalina',8]];
 const placeOf=p=>PRICES.findIndex(q=>q[0]===p.id);
 PLANES.sort((a,b)=>placeOf(a)-placeOf(b));
 let hangar={ids:[],spent:0};
@@ -4689,7 +5579,7 @@ function sceneSites(i,z0){
   return out;}
 /* solid parts of a building: oriented boxes, local to the site */
 function siteBlocks(q){
-  const K=q.k,mk=(hx,hz,y0,y1,dx,dz)=>{const c=Math.cos(q.rot),s=Math.sin(q.rot);dx*=K;dz*=K;return{x:q.x+c*dx+s*dz,z:q.z-s*dx+c*dz,rot:q.rot,hx:hx*K,hz:hz*K,y0:q.y+y0*K,y1:q.y+y1*K};};
+  const K=q.k,mk=(hx,hz,y0,y1,dx,dz)=>{const c=Math.cos(q.rot),s=Math.sin(q.rot);dx*=K;dz*=K;return{kind:q.kind,x:q.x+c*dx+s*dz,z:q.z-s*dx+c*dz,rot:q.rot,hx:hx*K,hz:hz*K,y0:q.y+y0*K,y1:q.y+y1*K};};
   if(q.kind==='cabin'||q.kind==='cabinS')return[mk(14.5,11.5,-4,21,0,2)];
   if(q.kind==='saloon')return[mk(16,14.5,-4,29.5,0,3)];
   if(q.kind==='store')return[mk(11.5,9.5,-4,26,0,0)];
@@ -5355,6 +6245,10 @@ function* buildChunk0(i,job){
   const edgeZ=isFall(i)?z0:isFall(i+1)?z1:null,nearEdge=z=>edgeZ!==null&&Math.abs(z-edgeZ)<80;
   const R2=rng((Math.imul(i+9000,2654435761)^SEED)>>>0);
   const sites=sitesFor(i),inSite=(x,z)=>sites.some(q=>Math.hypot(x-q.x,z-q.z)<q.r);
+  /* the yard in front of a cabin, a saloon or a temple is kept clear of trees down to the water, so it can be flown at (or into) */
+  const inYard=(x,z)=>sites.some(q=>{if(q.kind==='fisher'||Math.sign(x-cx(z))!==q.s)return false;
+    const off=Math.abs(x-cx(z))-halfW(z,q.s),front=Math.abs(q.x-cx(q.z))-halfW(q.z,q.s);
+    return off<front&&Math.abs(z-q.z)<q.r*1.15+.9*(front-off);}); /* a funnel, wider at the water, so it can be come at on a slant */
   /* terrain */
   {const g=new Geo(),NZ=10;
     for(const s of[-1,1]){const grid=[];
@@ -5383,7 +6277,7 @@ function* buildChunk0(i,job){
       for(let zz=z0+R()*3;zz<z1;zz+=step){
         const z=zz+(R()-.5)*step*.7,oo=o+(R()-.5)*step*.8;if(z<z0||z>=z1)continue;
         const x=cx(z)+s*(halfW(z,s)+oo);
-        if(near.some(b=>{const dz=Math.abs(z-b.z);return(dz<24&&oo<100)||(dz<31&&oo>30&&oo<76);})||nearEdge(z)||inSite(x,z)||(oo<46&&beachAt(z,s)>.25))continue;
+        if(near.some(b=>{const dz=Math.abs(z-b.z);return(dz<24&&oo<100)||(dz<31&&oo>30&&oo<76);})||nearEdge(z)||inSite(x,z)||inYard(x,z)||(oo<46&&beachAt(z,s)>.25))continue;
         if(falls.some(L=>segDist2([x,0,z],[L.a[0]+(L.a[0]-L.b[0])*.12,0,L.a[2]+(L.a[2]-L.b[2])*.12],[L.b[0],0,L.b[2]])[0]<(oo<45?440:220)))continue;
         const y=ground(x,z)-1,bi=countryAt(x,z);
         let kind,h,wk,reach; /* reach: collision radius as a share of the width */
@@ -5571,9 +6465,12 @@ function tipBrush(model,pos){
   const pts=model._w||(model._w=hullWorld(model)),tip=tipFlags(model.hull||HULL),ci=Math.floor(pos[2]/CH);
   for(let i=ci-1;i<=ci+1;i++){const c=chunks.get(i);if(!c)continue;
     for(const t of c.itrees){if(Math.abs(t[1]-pos[2])>32||Math.abs(t[0]-pos[0])>32)continue;
-      for(let q=0;q<pts.length;q++){if(!tip[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=f<t[5]?t[6]:t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return t;}}}
+      for(let q=0;q<pts.length;q++){if(!tip[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=f<t[5]?t[6]:t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return t;}}
+    for(const t of c.trees){if(Math.abs(t[1]-pos[2])>32||Math.abs(t[0]-pos[0])>32)continue;
+      for(let q=0;q<pts.length;q++){if(!tip[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return t;}}}
   return null;
 }
+let hitBuilding=''; /* the kind of building last met by hitTest */
 function hitTest(model,pos,solid){ /* solid: leave out the forest and the banks, the soft edge of the valley */
   const pts=model._w||(model._w=hullWorld(model)); /* worked out once for a given pose, however many times it is tested */
   let HR=0;for(const p of pts){const dx=p[0]-pos[0],dy=p[1]-pos[1],dz=p[2]-pos[2],d=dx*dx+dy*dy+dz*dz;if(d>HR)HR=d;}HR=Math.sqrt(HR)+.5; /* how far the hull reaches from where it is tested */
@@ -5587,15 +6484,15 @@ function hitTest(model,pos,solid){ /* solid: leave out the forest and the banks,
     for(const k of c.rocks){if(Math.abs(k.z-pos[2])>34||Math.abs(k.x-pos[0])>34||pos[1]-19>k.top)continue;
       for(const p of pts)if(p[1]<k.top&&rockGap(k,p)<0)return'rock';}
     for(const k of c.blocks){if(Math.abs(k.z-pos[2])>70||Math.abs(k.x-pos[0])>70)continue;const cs=Math.cos(k.rot),sn=Math.sin(k.rot);
-      for(const p of pts){if(p[1]>k.y1||p[1]<k.y0)continue;const dx=p[0]-k.x,dz=p[2]-k.z;if(Math.abs(cs*dx-sn*dz)<k.hx&&Math.abs(sn*dx+cs*dz)<k.hz)return'building';}}
+      for(const p of pts){if(p[1]>k.y1||p[1]<k.y0)continue;const dx=p[0]-k.x,dz=p[2]-k.z;if(Math.abs(cs*dx-sn*dz)<k.hx&&Math.abs(sn*dx+cs*dz)<k.hz){hitBuilding=k.kind||'';return'building';}}}
     for(const k of c.low){if(Math.abs(k.z-pos[2])>45||pos[1]>24||!capNear(k,pos,HR))continue;
       for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t);if(d2<r*r)return'wood';}}
     for(const q of c.crocs){if(Math.abs(q.z-pos[2])>34||Math.abs(q.x-pos[0])>34||pos[1]>13)continue;
       for(const k of q.caps)for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t);if(d2<r*r)return'croc';}}
     for(const t of c.itrees){if(Math.abs(t[1]-pos[2])>32||Math.abs(t[0]-pos[0])>32)continue; /* the trees of a river island are solid, but for the very tips of the wings */
       for(let q=0;q<pts.length;q++){if(tipOf[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=f<t[5]?t[6]:t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return'isle';}}
-    if(!solid)for(const t of c.trees){if(Math.abs(t[1]-pos[2])>32||Math.abs(t[0]-pos[0])>32)continue;
-      for(const p of pts){const f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return'tree';}}
+    if(!solid)for(const t of c.trees){if(Math.abs(t[1]-pos[2])>32||Math.abs(t[0]-pos[0])>32)continue; /* the bank's trees: as on an island, the outer half of a wing may drag through; any deeper is a crash */
+      for(let q=0;q<pts.length;q++){if(tipOf[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return'tree';}}
   }
   for(const p of pts){const f=frAt(p[2]);if(f>0&&p[1]<groundAt(p[0],p[2])+f)return'falls';} /* the face of a waterfall is solid */
   if(!solid){ /* the ground is looked up for every point of the hull only when the aeroplane is near it: well above the highest ground nearby, none of the points can touch */
@@ -5765,7 +6662,7 @@ const CAMR0=norm(cross(mul(CAMDIR,-1),[0,1,0])), CAMU0=norm(cross(CAMR0,mul(CAMD
 
 /* ---------- state ---------- */
 const TIP_AT=.6; /* seconds into a flight */
-const SPEED=94, ALT_MIN=5, ALT_MAX=66, STAT_KEY='stats';
+const SPEED=94, ALT_MIN=5, ALT_MAX=155, ALT_LOW=66, STAT_KEY='stats'; /* ALT_MAX: the top of the flying area, clear of the highest bridge and of the traffic hopping over it (130 ft) */
 const STATS=['dist','bridges','logs'];
 const best={dist:0,bridges:0,logs:0};
 function loadBest(){for(const k of STATS)best[k]=0;
@@ -5831,27 +6728,40 @@ showCam();
 /* the aircraft line on the menu: the plane over the lake changes as you leaf through the hangar */
 /* a name is set as large as its fixed box takes, so the selector itself never changes size */
 function fitText(el,max,min){el.style.fontSize=max+'px';let f=max;if(!el.clientWidth)return;while(el.scrollWidth>el.clientWidth+.5&&f>min){f-=.5;el.style.fontSize=f+'px';}}
+const TIERC=['#c9d6cf','#9ed0a4','#8cc3ea','#e7b0f0','#f2b705']; /* the banner's colour climbs with the tier */
 function showPlane(){const p=plane();$('planename').textContent=p.model;
+  {const t=tierOf(p),b=$('pctier');b.textContent=t>=0?'Tier '+(t+1):'';b.hidden=t<0;b.style.setProperty('--tierc',TIERC[t]||TIERC[0]);
+   /* under the banner: what still stands between the pilot and this tier */
+   const n=$('pctiernote'),short=t>0?tierShort(t):0;
+   n.textContent=t<=0||tierOpen(t)?'':!tierOpen(t-1)?'Unlock Tier '+t+' planes first':'Need to unlock '+short+' more Tier '+t+' plane'+(short>1?'s':'');n.hidden=!n.textContent;}
   $('pcmaker').textContent='Manufacturer: '+p.maker;$('pcfirst').textContent='First Flight : '+String(p.first).replace(/^first flew\s*/i,'');
   const k=shownPaint(p);$('paintname').textContent=p.liveries[k].name;showLock();bayMark();fitText($('planename'),25,11);fitText($('paintname'),13,8);}
 /* short enough for the line under the selector */
-const SHORT={champ:'Champ',l4:'Grasshopper',carbon:'Carbon Cub',supercub:'Super Cub',zenith:'STOL CH 750',rebel:'Rebel',storch:'Storch',courier:'Courier',beaver:'Beaver',c185:'Skywagon',kitfox:'Kitfox',waco:'Waco',reliant:'Reliant',otter:'Twin Otter',seabee:'Seabee',bronco:'Bronco',mustang:'Mustang',p38:'P-38',goose:'Goose',catalina:'Catalina'};
+const SHORT={champ:'Champ',l4:'Grasshopper',carbon:'Carbon Cub',supercub:'Super Cub',zenith:'STOL CH 750',rebel:'Rebel',storch:'Storch',courier:'Courier',beaver:'Beaver',c185:'Skywagon',kitfox:'Kitfox',waco:'Waco',reliant:'Reliant',otter:'Twin Otter',seabee:'Seabee',bronco:'Bronco',mustang:'Mustang',p38:'P-38',p47:'Thunderbolt',f82:'Twin Mustang',spitfire:'Spitfire',f4u:'Corsair',t28:'Trojan',t6:'Texan',stagger:'Staggerwing',spirit:'Spirit',stearman:'Stearman',pitts:'Pitts',ercoupe:'Ercoupe',c172:'Skyhawk',goose:'Goose',catalina:'Catalina'};
 /* the pilot's coins, and for a locked aeroplane the unlock button beside the selector: no paint chips, no take-off */
-/* tiers: any aeroplane of the lowest tier with one still shut may be opened; the next tier waits until every one of it is open */
+/* tiers: a tier's aeroplanes may be opened once the tier below it is far enough along (tierNeed) */
 const tierOf=p=>TIERS.findIndex(t=>t.includes(p.id));
-const openTier=()=>{for(let i=0;i<TIERS.length;i++)if(TIERS[i].some(id=>{const q=PLANES.find(x=>x.id===id);return q&&!q.unlocked();}))return i;return -1;};
-const canOpen=p=>!p.unlocked()&&tierOf(p)===openTier();
+/* a tier opens once about two thirds of the tier below it are unlocked (3 of 5); tier 4 must be opened in full before tier 5 */
+const TIER_FULL=[3];
+const tierPlanes=t=>(TIERS[t]||[]).map(id=>PLANES.find(x=>x.id===id)).filter(Boolean);
+const tierNeed=t=>TIER_FULL.includes(t)?tierPlanes(t).length:Math.round(tierPlanes(t).length*2/3);
+const tierHave=t=>tierPlanes(t).filter(q=>q.unlocked()).length;
+const tierOpen=t=>t<=0||(tierOpen(t-1)&&tierHave(t-1)>=tierNeed(t-1));
+/* how many more of the tier below must be unlocked before tier t opens (0 once it is open) */
+const tierShort=t=>t<=0?0:Math.max(0,tierNeed(t-1)-tierHave(t-1));
+const openTier=()=>{let t=0;while(t+1<TIERS.length&&tierOpen(t+1))t++;return t;};
+const canOpen=p=>!p.unlocked()&&tierOpen(tierOf(p));
 function showLock(){
   const p=plane(),locked=!p.unlocked(),b=$('unlock'),have=coinsHeld();
-  $('coins').textContent=have.toLocaleString();
+  $('coins').textContent=have.toLocaleString();$('baycans').textContent=cansHeld().toLocaleString();
   document.querySelector('#bay .buy').hidden=!locked;$('start').disabled=locked||paintLocked();b.disabled=true;
   showPaintLock();
   let hint='';
   if(locked){
     const ok=canOpen(p),need=p.cost-have;
     b.disabled=!ok||need>0;
-    hint=!ok?'Open every tier '+(openTier()+1)+' aircraft first':need>0?'Need '+need+' more coin'+(need>1?'s':''):'Press the lock to unlock \u00b7 '+p.cost+(p.cost>1?' coins':' coin');
-    b.setAttribute('aria-label',!ok?p.name+' is locked: '+hint:'Unlock the '+p.name+' for '+p.cost+' coins'+(need>0?': '+hint:''));
+    hint=!ok?'':need>0?'Need '+need+' more coin'+(need>1?'s':''):'Press the lock to unlock \u00b7 '+p.cost+(p.cost>1?' coins':' coin');
+    b.setAttribute('aria-label',!ok?p.name+' is locked: '+($('pctiernote').textContent||'its tier is closed'):'Unlock the '+p.name+' for '+p.cost+' coins'+(need>0?': '+hint:''));
   }
   $('lockhint').textContent=hint;b.hidden=!locked; /* nothing to press yet: the name's red lock says so, and the notice stands where the button would */
   $('planename').classList.toggle('locked',locked);
@@ -5860,7 +6770,7 @@ function showLock(){
    already opened the paint that flies (blue). Browsing with the arrows only looks */
 const paintLocked=()=>{const p=plane();return paintView!==null&&!ownsPaint(p,paintView);};
 function showPaintLock(){
-  const p=plane(),k=shownPaint(p),cans=cansHeld(),owned=ownsPaint(p,k),chosen=k===paintOf(p),b=$('paintunlock');
+  const p=plane(),k=shownPaint(p),cans=cansHeld(),owned=ownsPaint(p,k),chosen=k===paintOf(p),b=$('paintunlock');$('baycans').textContent=cans.toLocaleString();
   $('paintcount').textContent=owned?(k+1)+' of '+p.liveries.length:'locked \u00b7 '+cans+(cans===1?' can':' cans');
   b.disabled=owned||cans<1;b.hidden=!p.unlocked()||owned; /* a red lock inside the pill; pressed, it spends a can */$('paintname').classList.toggle('locked',!owned);
   b.setAttribute('aria-label','Unlock '+p.liveries[k].name+' for 1 paint can'+(cans<1?': you have none':''));
@@ -5982,6 +6892,7 @@ function comeBack(){away=false;$('gone').hidden=true;$('menu').hidden=false;if(!
 function startFlight(arcade){
   if(S.mode!=='menu'||!plane().unlocked()||paintLocked())return;if(paintView!==null)selectPaint();stampUnlocked(false);audioStart();settleCover(); /* a quick take-off must not leave the cover mid-swing */
   if(S.title||sceneTimer)showLake(); /* nor the forest still behind it: every flight leaves from the lake */
+  Object.assign(S,{tipAt:null,buzzT:0,buzzN:0,brushSnd:-9,clip:null});
   S.arcade=arcade;moveMouth(Math.ceil((S.z+450+680)/CH)*CH,arcade);streamChunks(S.z,99);
   Object.assign(S,{mode:'intro',coins0:coinsEarned(),startZ:S.z,introT:0,since:0,tookAt:-1,airtime:0,bankedDist:0,bankedTime:0,sim:layout==='sim',gearUp:true,gearT:1});initSim();if(plane().retract)gearNote('Gear up. G, Y or the Gear button lowers it.');arcadeReset();trafficReset();awardsFlight();
   $('menu').hidden=true;showPauseButton();canvas.focus({preventScroll:true});
@@ -6258,7 +7169,7 @@ function flyStep(st,steer,climb,dt){
   const v=st.speed||SPEED;
   /* pulling up on the elevator while turning tightens the turn a little, for that extra bit of room round an obstacle */
   st.tight=(st.tight||0)+((climb>0?climb:0)-(st.tight||0))*Math.min(1,dt*5);
-  st.heading=clamp(st.heading+st.roll*.9*(1+TIGHTEN*st.tight)*Math.sqrt(v/SPEED)*dt,-1.05,1.05);
+  st.heading=clamp(st.heading+st.roll*.9*(1+TIGHTEN*st.tight)*Math.sqrt(v/SPEED)*Math.sqrt(T.speed||1)*dt,-1.05,1.05); /* the same radius of turn whatever the type's speed */
   /* close to the water the wings are held a little flatter, so a tyre touches and the wingtip stays dry */
   st.vroll=st.roll*(1-.26*(1-sstep(7,16,st.y)));
   const base=tyreDrop(st.vroll)-.3,lift=st.y<14?sandLift(st):0,floor=base+lift,prev=st.y;
@@ -6279,7 +7190,7 @@ function flyStep(st,steer,climb,dt){
 /* ---------- Simulation controls ----------
    The aeroplane's attitude is kept as two directions, nose (fwd) and top (up), so it can roll and loop right round.
    Nothing returns it to level. heading, pitch and roll are read back from them for everything that draws or collides. */
-const SIM={yaw:.8,roll:2.6,pitch:1.7,turn:.96,swing:2,sink:1.2,ceil:150,top:190,lateral:.9,
+const SIM={yaw:.8,roll:2.6,pitch:1.7,turn:.96,swing:2,sink:1.2,ceil:138,top:155,lateral:.9,
   skid:30.5*Math.PI/180,       /* arrive within this of level (bank and nose) and the surface takes it; beyond it is a crash */
   skimBank:28*Math.PI/180,     /* while skimming, the ailerons stop here, so an arrow can be held through a turn */
   scoreCeil:90};
@@ -6302,7 +7213,7 @@ function initSim(){
 function simStep(st,steer,climb,dt){
   if(st.mode==='intro'){const k=1-Math.min(1,dt*7);setAttitude(st,st.heading*k,st.pitch*k,st.roll*k);} /* hands off until the controls are yours */
   const T=plane().tune;st.rr+=(steer*SIM.roll*T.roll-st.rr)*Math.min(1,dt*7);
-  st.pr+=(climb*SIM.pitch*T.pitch-st.pr)*Math.min(1,dt*(Math.abs(climb)>.05?5:14)); /* eases in, but stops promptly when let go */
+  st.pr+=(climb*SIM.pitch*T.pitch*(T.speed||1)-st.pr)*Math.min(1,dt*(Math.abs(climb)>.05?5:14)); /* eases in, but stops promptly when let go */
   /* ailerons: roll about the nose. On the surface the low wing cannot be driven on into the water */
   if(st.skim&&st.rr*st.roll>0){const room=Math.max(0,SIM.skimBank-Math.abs(st.roll));st.rr=Math.sign(st.rr)*Math.min(Math.abs(st.rr),room/dt);}
   let a=st.rr*dt;st.dRoll=a;st.up=add(mul(st.up,Math.cos(a)),mul(cross(st.up,st.fwd),Math.sin(a)));
@@ -6344,6 +7255,8 @@ function simStep(st,steer,climb,dt){
   const sink=SIM.sink*(1-st.up[1])*Math.max(0,1-Math.abs(st.pr)/SIM.pitch); /* none while hauling round a loop */
   st.x+=(st.fwd[0]*v+windAt(st.z))*dt;st.y=Math.min(SIM.top,st.y+(rise-sink)*dt);st.z+=st.fwd[2]*v*dt;
   st.vy=clamp(rise-sink,-30,30);
+  /* at the top of the flying area the nose is eased level, so the aeroplane flattens out instead of hanging there nose-up */
+  if(st.fwd[1]>0&&st.y>SIM.ceil&&Math.abs(st.pitch)<1.35){const k=sstep(SIM.ceil,SIM.top,st.y);readAttitude(st);setAttitude(st,st.heading,st.pitch*(1-Math.min(1,dt*4*k)),st.roll);}
   if(climb>.05)st.skim=false; /* pull to lift off */
   st.gain=Math.max(0,st.z-st.zFar);st.zFar=Math.max(st.zFar,st.z);
 }
@@ -6374,7 +7287,26 @@ function simTouch(dt){
 function treeTips(pm,here){
   const t=tipBrush(pm,here);if(!t)return;
   if(S.t-(S.brushSnd||-9)>.4){S.brushSnd=S.t;audioBrush();}
-  if(!t.trimmed){t.trimmed=true;if(S.arcade)trimTrick();}
+  S.tipAt=S.t;
+  /* each separate tree a wing tip clips counts once. A run of clipping draws a hidden limit of 20 to 50 trees; reach it and a branch
+     catches the wing. Three seconds clear of the branches and the count starts again, with a new limit */
+  const R=S.clip||(S.clip={seen:new Set(),limit:0,last:S.t});
+  if(S.t-R.last>CLIP.reset||R.last>S.t){R.seen.clear();R.limit=0;}
+  R.last=S.t;
+  if(!R.seen.has(t)){if(!R.limit)R.limit=CLIP.least+Math.floor(Math.random()*(CLIP.most-CLIP.least+1));R.seen.add(t);
+    if(R.seen.size>=R.limit){S.clip=null;crash('tree');}}
+}
+const CLIP={least:20,most:50,reset:3};
+/* buzzing the treetops scores on a timer: each full second near them, or with a wing tip in the branches, adds one link to the
+   chain and a few points (Arcade). Being near them is never a danger by itself; only clipping them is (treeTips) */
+const TREEBUZZ={near:7};
+function buzzTrees(dt,near){
+  if(S.tipAt!=null&&S.tipAt>S.t)S.tipAt=null; /* the clock starts again with each flight: an old touch is not a new one */
+  const tip=S.tipAt!=null&&S.t-S.tipAt<.15;
+  if(!(near||tip)){S.buzzT=0;S.buzzN=0;return;}
+  S.buzzT=(S.buzzT||0)+dt;const n=Math.floor(S.buzzT);
+  if(n>(S.buzzN||0)){S.buzzN=n;
+    if(S.arcade)trick(bioMain(S.z)===1?'cactus buzz':'treetop buzz',SCORE.brush,'buzz','close');}
 }
 /* a wheel that comes down on the top of a rock bounces off it a little. Held off for a second after each. */
 function wheelBonk(pm){
@@ -6446,25 +7378,24 @@ function scorePasses(){
    the banks and other aeroplanes cannot be hit. Bridges, timber, rocks and crocodiles stay solid: the autopilot flies
    round them, and only a return begun too late to miss one ends in a crash. */
 const BOUND={edge:0,ahead:.3,deep:70,       /* feet past the water's edge, looking this many seconds ahead; this far in, no waiting */
-  high:165,linger:105,lingerFor:2.6,        /* straight over this, or this long above the lower line: a clean low loop fits under both */
+  high:140,                                 /* above this, a warning to fly lower; it never takes the controls (the ceiling itself holds you) */
+  low:60,                                   /* below this, near the bank: no countdown to the autopilot, so you can fly close (and hit what is there) */
   back:150,                                 /* feet of ground given up while headed downstream */
   grace:{edge:1.2,high:1.6,wrong:1},shield:1.5,most:10,start:100,
   hold:.4};                                 /* a press this soon after the prompt appears is not yet taken as an answer */
-const BOUND_WORDS={edge:'leaving the river \u00b7 turn back',high:'too high \u00b7 come on down',wrong:'wrong way \u00b7 turn around'};
+const BOUND_WORDS={edge:'leaving the river \u00b7 turn back',high:'top of the valley \u00b7 fly lower',wrong:'wrong way \u00b7 turn around'};
 const freshBound=()=>({warn:'',t:0,highT:0,auto:false,autoT:0,guided:false,hold:false,holdT:0,aim:null,plan:0,shield:0,handed:0,w:0,rr:0,q:0,way:null,look:0});
 const wrapA=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const offRiver=(x,z)=>Math.abs(x-cx(z))-halfW(z,sideOf(x,z));
 /* which limit, if any, the aeroplane is beyond, and whether the pilot is already on the way back */
 function strayed(dt){
   const B=S.bound,zero={why:'',fixing:false};
-  B.highT=S.sim&&S.y>BOUND.linger?B.highT+dt:0;
   if(S.z<MZ+BOUND.start)return zero;
   if(S.sim&&Math.cos(S.heading)<0&&Math.abs(S.pitch)<1.2&&S.zFar-S.z>BOUND.back)return{why:'wrong',fixing:false};
-  if(S.sim&&(S.y>BOUND.high||B.highT>BOUND.lingerFor||(B.warn==='high'&&S.y>BOUND.linger)))
-    return{why:'high',fixing:(S.sim?S.fwd[1]:0)<-.2};
   const vx=(S.sim?S.fwd[0]:Math.sin(S.heading))*S.speed,ax=S.x+vx*BOUND.ahead,az=S.z+S.speed*BOUND.ahead*Math.cos(S.heading);
   const off=offRiver(S.x,S.z),inward=-vx*sideOf(S.x,S.z);
   if(Math.max(off,offRiver(ax,az))>BOUND.edge)return{why:'edge',fixing:inward>22&&off<BOUND.deep};
+  if(S.y>BOUND.high)return{why:'high',fixing:true};
   return zero;
 }
 function boundCheck(dt){
@@ -6473,7 +7404,8 @@ function boundCheck(dt){
   const{why,fixing}=strayed(dt);
   if(!why){B.warn='';B.t=0;return;}
   if(B.warn!==why){B.warn=why;B.t=0;B.handed=0;chime(1);}
-  if(!fixing)B.t+=dt;
+  if(why==='high')return; /* only a warning */
+  if(!fixing&&!(why==='edge'&&S.y<BOUND.low))B.t+=dt; /* low along the bank the clock waits: only climbing out over it, or going deep, brings the autopilot */
   if(B.t>=BOUND.grace[why]||(why==='edge'&&offRiver(S.x,S.z)>BOUND.deep&&!fixing))takeOver();
 }
 function takeOver(){
@@ -6702,9 +7634,8 @@ showGear();{const w=gearTarget(plane(),S.z);S.gearT=S.gearT===undefined?w:S.gear
       else if(returning||S.bound.shield){S.tail=null;boundCheck(dt);}
       else{const here=[S.x,S.y,S.z],pm=planeMatrix(),other=trafficHit(pm,here),hit=other?'plane':(craftWho=craftHit(here,0,0,pm._w||(pm._w=hullWorld(pm))))?'craft':touched||hitTest(pm,here,true)||hitTest(pm,here); /* solid first: a tree must not hide a bridge */
         if(other)knockDown(other);
-        /* the forest and the banks are the soft edge: reach them and you are flown back. The river's obstacles are solid. */
-        if(hit==='tree'||hit==='ground'){S.bound.warn=S.bound.warn||'edge';chime(1);takeOver();}
-        else if(hit)crash(hit);else{treeTips(pm,here);wheelBonk(pm);if(logged){scorePasses();if(S.arcade)arcadeUpdate(dt);}sandRun(dt);if(logged)awardsStep(dt);if(S.mode==='fly')boundCheck(dt);}}}
+        /* the bank, its trees (deeper than half a wing) and the buildings are all solid now: only climbing out over the bank brings the autopilot */
+        if(hit)crash(hit);else{treeTips(pm,here);if(S.mode==='fly'){wheelBonk(pm);if(logged){scorePasses();if(S.arcade)arcadeUpdate(dt);}sandRun(dt);if(logged)awardsStep(dt);if(S.mode==='fly')boundCheck(dt);}}}}
   } else if(S.mode==='crash'){
     skimming(dt);
     S.crashT+=dt;const f=S.fall;
@@ -6721,7 +7652,7 @@ showGear();{const w=gearTarget(plane(),S.z);S.gearT=S.gearT===undefined?w:S.gear
   frameCheck();wildlife(dt);trafficStep(dt);craftStep(dt);
   if(S.title){titleStep(dt);return;} /* the opening scene aims its own camera */
   S.camX+=(S.x+Math.sin(S.heading)*55-S.camX)*Math.min(1,dt*1.8);
-  S.camY+=(20+(S.y-40)*.4+(S.sim||S.bound.auto?Math.max(0,S.y-66)*.5:0)-S.camY)*Math.min(1,dt*(S.sim?3:2));
+  S.camY+=(20+(S.y-40)*.4+Math.max(0,S.y-66)*.5-S.camY)*Math.min(1,dt*(S.sim?3:2));
   /* in Simulation the camera glides along the river, so a loop is seen as a loop and the valley does not jerk backwards */
   if(S.sim)S.camZ+=(S.z+(airborne()?S.speed/3:0)-S.camZ)*Math.min(1,dt*3);else S.camZ=S.z;
 }
@@ -6751,7 +7682,7 @@ function crash(why){
 const NM=6076.12; /* feet in a nautical mile; distances are stored in feet and only shown this way */
 function fmt(ft){return ft<NM/4?Math.round(ft).toLocaleString()+' ft':(ft/NM).toFixed(2)+' NM';}
 let craftWho=null;
-const WHY={craft:'Ran into someone on the river.',isle:'Flew into the trees on the island.',building:'Ran into a building.',falls:'Flew into the rock face beside the falls.',rock:'Caught a rock with the gear.',sand:'Sandbar grabbed my wheels. Nosed over.',wood:'Clipped some dead timber.',bridge:'Met the bridge stonework.',tree:'Ended up in the treetops.',ground:'Touched down on the bank.',belly:'Came down with the wheels still up.',hard:'Hit at too steep an angle to skim it.',dig:'Dug a wingtip or the nose in.',croc:'A crocodile snatched my gear.',plane:'Ran into another aeroplane.'};
+const WHY={craft:'Ran into someone on the river.',isle:'Flew into the trees on the island.',building:'Ran into a building.',falls:'Flew into the rock face beside the falls.',rock:'Caught a rock with the gear.',sand:'Sandbar grabbed my wheels. Nosed over.',wood:'Clipped some dead timber.',bridge:'Met the bridge stonework.',tree:'Ended up in the treetops.',ground:'Flew into the riverbank.',belly:'Came down with the wheels still up.',hard:'Hit at too steep an angle to skim it.',dig:'Dug a wingtip or the nose in.',croc:'A crocodile snatched my gear.',plane:'Ran into another aeroplane.'};
 let flights=0;
 const logDate=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const count=v=>Math.round(v).toLocaleString();
@@ -6798,6 +7729,7 @@ function saveTotals(){SAVE.set('totals',JSON.stringify(totals));}
 /* write down whatever has been flown since last time: on a crash, on leaving for the menu, or when the page is put away */
 function bankFlight(){
   if(SCOUT||S.mode===undefined)return;
+  flushSki();
   writeScore();
   const d=S.dist-S.bankedDist,t=S.airtime-S.bankedTime;if(!(d>0||t>0))return;
   S.bankedDist=S.dist;S.bankedTime=S.airtime;loadTotals();totals.dist+=d;totals.time+=t;saveTotals();logAircraft(d);
@@ -6809,13 +7741,11 @@ function fillLogbook(){
   $('log-nm').textContent=(totals.dist/NM).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   $('log-score').textContent=count(arcadeBest.score||0);
   $('log-banked').textContent=Math.floor(+SAVE.get('banked')||0).toLocaleString();
-  loadHangar();const toward=totals.dist/NM%COIN_NM;
-  $('log-coins').textContent=count(coinsHeld());
-  $('log-next').textContent=nextLocked()?(Math.floor(toward*10)/10).toFixed(1)+' of '+COIN_NM+' NM to next':'every aircraft unlocked';
-  loadPaintbox();const banked=+SAVE.get('banked')||0,closed=PLANES.reduce((n,p)=>n+p.liveries.filter((l,k)=>!ownsPaint(p,k)).length,0);
-  $('log-cans').textContent=count(cansHeld());
-  const waiting=AWARDS.filter(a=>isNew(a.id)).length;$('log-cannext').textContent=closed?(waiting?waiting+' waiting in the book':'one per achievement'):'every paint scheme unlocked';
-  $('log-used').textContent=count(paintbox.got.length);
+  /* the best single chain ever banked, and how many tricks it held */
+  $('log-chain').textContent=count(arcadeBest.chain||0);$('log-chainlinks').textContent=arcadeBest.chainLinks?count(arcadeBest.chainLinks)+' tricks':'';
+  /* the aeroplane this pilot has flown furthest */
+  {const fl=awards().flown||{};let fav=null,most=0;for(const id in fl)if(+fl[id]>most&&PLANES.some(p=>p.id===id)){most=+fl[id];fav=id;}
+   const fp=fav&&PLANES.find(p=>p.id===fav);$('log-fav').textContent=fp?fp.name:'\u2013';$('log-favnm').textContent=fp?(most/NM).toFixed(1)+' NM in it':'';}
   $('log-hours').textContent=(totals.time/3600).toFixed(1);
   $('log-mins').textContent=mins<60?mins+' min':Math.floor(mins/60)+' hr '+mins%60+' min';
   $('logsince').textContent=totals.since;
@@ -6865,7 +7795,7 @@ function audioUpdate(){
   AU.eng.gain.setTargetAtTime(flying&&!S.paused?.055:0,t,flying?.4:.08);
   AU.skid.gain.setTargetAtTime(flying&&!S.paused?((S.touchL?1:0)+(S.touchR?1:0))*.07:0,t,.08);
   const land=bioW(S.z),blow=Math.min(1,Math.abs(windAt(S.z))/11);
-  AU.water.gain.setTargetAtTime((.03+.05*(1-(S.y-ALT_MIN)/(ALT_MAX-ALT_MIN)))*(surfAt(S.z)?0:1),t,.5);
+  AU.water.gain.setTargetAtTime((.03+.05*Math.max(0,1-(S.y-ALT_MIN)/(ALT_LOW-ALT_MIN)))*(surfAt(S.z)?0:1),t,.5);
   AU.wind.gain.setTargetAtTime(.12+.07*land[2]+.04*land[1]+.34*blow,t,.5);
   if(t>AU.next){AU.next=t+(land[3]>.5?.6+Math.random()*2:1.5+Math.random()*4);if(!S.paused&&land[0]+land[3]>.5)chirp();}
 }
@@ -7379,6 +8309,10 @@ function bankChain(){
   const{all,...cats}=A.pot;if(!(all>0))return 0;
   A.score+=all;for(const k in cats)A[k]+=cats[k];A.pot=freshPot();A.bankedAt=S.t;writeScore();return all;
 }
+/* the biggest chain this pilot has banked, kept with the other arcade bests */
+function bestChain(sum,links){if(!S.arcade||SCOUT)return;sum=Math.round(sum);const saved=savedBests(ARCADE_KEY);
+  if(sum>(+saved.chain||0)){SAVE.set(ARCADE_KEY,JSON.stringify({...saved,chain:sum,chainLinks:links}));}
+  if(sum>(+arcadeBest.chain||0)){arcadeBest.chain=sum;arcadeBest.chainLinks=links;}}
 /* the chain is broken: whatever it was holding is gone */
 function dropChain(){A.lost+=A.pot.all;A.pot=freshPot();A.note=null;endChain();}
 /* what is banked goes into the pilot's pages as it is earned, so leaving or closing the game cannot undo it: the high
@@ -7452,7 +8386,7 @@ function runCountdown(dt){
   if(A.chain<=0)return;
   const left=A.chain-dt*A.pace;
   if(A.floor&&left<A.floor&&A.held<COMBO.holdMost){A.held+=dt;A.chain=Math.max(left,Math.min(A.chain,A.floor));}else A.chain=left;
-  if(A.chain<=0){const links=A.links,mult=A.mult,sum=bankChain();if(sum)sawBank(links,mult,sum);endChain();if(sum)popup('Banked',sum);}
+  if(A.chain<=0){const links=A.links,mult=A.mult,sum=bankChain();if(sum){sawBank(links,mult,sum);bestChain(sum,links);}endChain();if(sum)popup('Banked',sum);}
 }
 /* what low flying is called depends on what is under the wheels: water, dust or ice */
 const SKI_WORDS=[['water ski','one-wheel ski','ski run','ski'],['dust run','one-wheel dust run','dust run','dust run'],['ice skate','one-wheel skate','skating run','skate']];
@@ -7581,7 +8515,7 @@ function arcadeUpdate(dt){
     if(S.up[1]<-.5){if(S.t-A.invAt>.5)A.invDur=0;A.invDur+=dt;A.invAt=S.t;}
     aerobatics(dt);}
   /* distance points; Simulation can climb out over everything, so there they are earned only down in the valley */
-  bankPoints((S.sim?(S.y<SIM.scoreCeil?S.gain:0):S.speed*dt)*SCORE.dist); /* never part of a chain */
+  bankPoints((S.y<SIM.scoreCeil?(S.sim?S.gain:S.speed*dt):0)*SCORE.dist); /* never part of a chain */
   /* water skiing: one wheel pays more than two, sand pays most */
   const wheels=S.wetN+S.sandN;
   if(wheels){
@@ -7596,11 +8530,8 @@ function arcadeUpdate(dt){
     if(A.skiT&&A.skiOff>.2){if(A.skiPts>40)popup(SKI_WORDS[surfAt(S.z)][2],A.skiPts);A.skiT=0;A.skiPts=0;}
   }
   const trees=(A.step++%2)?A.lastTrees:(A.lastTrees=nearMisses());
-  if(trees<7&&S.mode==='fly'){A.brushT+=dt;A.brushOff=0;
-    if(A.brushT>.3&&!A.brushLinked){A.brushLinked=true;A.brushRun=0;A.brushPay=trick(bioMain(S.z)===1?'cactus brush':'treetop brush',SCORE.brush,'brush','close');sawBrush();}
-    if(A.brushLinked){A.brushRun+=dt;A.brushFrac+=SCORE.brushRate*A.brushPay*runShare(A.brushRun)*A.mult*dt;const n=Math.floor(A.brushFrac);A.brushFrac-=n;addPoints(n,'close');holdChain(1.2);}}
-  else{A.brushOff+=dt;A.brushT=0;if(A.brushOff>2)A.brushLinked=false;}
-  runCountdown(dt);
+  if(S.mode==='fly')buzzTrees(dt,trees<TREEBUZZ.near);
+  if(S.mode==='fly')runCountdown(dt);
 }
 let hudScore=-1;
 let hudMiles='';
@@ -7636,35 +8567,35 @@ A_('bridges','timber1','Timber Ducker I','Fly under 3 fallen logs in one flight'
 A_('bridges','timber2','Timber Ducker II','Fly under 8 fallen logs in one flight','',8,'f.logs');
 A_('bridges','timber3','Timber Ducker III','Fly under 15 fallen logs in one flight','',15,'f.logs');
 A_('bridges','oldworld','Old World Tour','In one flight, fly under a stone bridge, a trestle and ruins','',3,'f.styles');
-A_('water','wet1','Wet Wheels I','Water ski for 3 seconds without lifting off','a',3,'f.wet','s');
-A_('water','wet2','Wet Wheels II','Water ski for 8 seconds without lifting off','a',8,'f.wet','s');
-A_('water','wet3','Wet Wheels III','Water ski for 15 seconds without lifting off','a',15,'f.wet','s');
-A_('water','onewheel','One-Wheel Wonder','Ski on one wheel for 5 seconds','a',5,'f.one','s');
-A_('water','splash','Splash Under','Water ski under a bridge','a');
-A_('water','logskim','Log Skimmer','Water ski under a fallen log','a');
+A_('water','wet1','Wet Wheels I','Water ski 5 NM, all flights together','a',5,'t.skinm','NM');
+A_('water','wet2','Wet Wheels II','Water ski 10 NM, all flights together','a',10,'t.skinm','NM');
+A_('water','wet3','Wet Wheels III','Water ski 30 NM, all flights together','a',30,'t.skinm','NM');
+A_('water','onewheel','One-Wheel Wonder','Ski on one wheel under 10 logs in one flight','a',10,'f.onelogs');
+A_('water','splash','Splash Under','Water ski under 100 bridges, all flights together','a',100,'t.skibridges');
+A_('water','logskim','Log Skimmer','Water ski under 100 fallen logs, all flights together','a',100,'t.skilogs');
 A_('water','beach','Beachcomber','Make 5 sandbar or snowdrift runs in one flight','a',5,'f.sandruns');
 A_('water','surfaces','Four Surfaces','Ski water, a sandbar, a dry riverbed and ice','a',4,'t.surfaces');
-A_('close','shave1','Close Shave I','5 close calls in one flight','a',5,'f.close');
-A_('close','shave2','Close Shave II','15 close calls in one flight','a',15,'f.close');
-A_('close','daring1','Daredevil I','50 close calls in one flight','a',50,'f.close');
-A_('close','daring2','Daredevil II','100 close calls in one flight','a',100,'f.close');
-A_('close','daring3','Daredevil III','150 close calls in one flight','a',150,'f.close');
+A_('close','shave1','Close Shave I','20 close calls in one flight','a',20,'f.close');
+A_('close','shave2','Close Shave II','50 close calls in one flight','a',50,'f.close');
+A_('close','daring1','Daredevil I','100 close calls in one flight','a',100,'f.close');
+A_('close','daring2','Daredevil II','200 close calls in one flight','a',200,'f.close');
+A_('close','daring3','Daredevil III','300 close calls in one flight','a',300,'f.close');
 A_('close','hair','Hair’s Breadth','3 hair’s-breadth passes in one flight','a',3,'f.hair');
 A_('close','whisker1','By a Whisker I','10 hair’s-breadth passes in one flight','a',10,'f.hair');
 A_('close','whisker2','By a Whisker II','20 hair’s-breadth passes in one flight','a',20,'f.hair');
 A_('close','whisker3','By a Whisker III','30 hair’s-breadth passes in one flight','a',30,'f.hair');
-A_('close','barber','Treetop Barber','Brush the treetops or cactus 10 times, all flights together','a',10,'t.brushes');
-A_('combos','linked1','Linked Up I','Build a 5-trick chain and bank it','a',5,'f.chain');
-A_('combos','linked2','Linked Up II','Build a 15-trick chain and bank it','a',15,'f.chain');
-A_('combos','linked3','Linked Up III','Build a 30-trick chain and bank it','a',30,'f.chain');
+A_('close','proximity','Proximity Master','1,000 close calls in one flight','a',1000,'f.close');
+A_('combos','linked1','Linked Up I','Build a 50-trick chain and bank it','a',50,'f.chain');
+A_('combos','linked2','Linked Up II','Build a 150-trick chain and bank it','a',150,'f.chain');
+A_('combos','linked3','Linked Up III','Build a 250-trick chain and bank it','a',250,'f.chain');
 A_('combos','tenx','Ten Times Over','Reach ×10 and bank the chain','a');
-A_('combos','safe1','Safe Deposit I','Bank 25,000 points in one flight','a',25000,'f.score');
-A_('combos','safe2','Safe Deposit II','Bank 100,000 points in one flight','a',100000,'f.score');
-A_('combos','safe3','Safe Deposit III','Bank 250,000 points in one flight','a',250000,'f.score');
-A_('combos','million','Millionaire','Bank 1,000,000 points, all flights together','a',1000000,'t.banked');
-A_('combos','haul1','Big Haul I','Bank a single chain worth 50,000 points','a',50000,'f.haul');
-A_('combos','haul2','Big Haul II','Bank a single chain worth 100,000 points','a',100000,'f.haul');
-A_('combos','haul3','Big Haul III','Bank a single chain worth 150,000 points','a',150000,'f.haul');
+A_('combos','safe1','Safe Deposit I','Bank 25,000 points in one trick chain','a',25000,'f.haul');
+A_('combos','safe2','Safe Deposit II','Bank 100,000 points in one trick chain','a',100000,'f.haul');
+A_('combos','safe3','Safe Deposit III','Bank 250,000 points in one trick chain','a',250000,'f.haul');
+A_('combos','million','Millionaire','Bank 1,000,000 points in a single flight without crashing (any number of chains)','a',1000000,'f.score');
+A_('combos','haul1','Big Haul I','Bank 250,000 points in a single flight','a',250000,'f.score');
+A_('combos','haul2','Big Haul II','Bank 500,000 points in a single flight','a',500000,'f.score');
+A_('combos','haul3','Big Haul III','Bank 750,000 points in a single flight','a',750000,'f.score');
 A_('combos','five20','High Five','In one flight, bank 5 chains worth 20,000 points or more each','a',5,'f.chains20');
 A_('combos','three40','Triple Threat','In one flight, bank 3 chains worth 40,000 points or more each','a',3,'f.chains40');
 A_('aero','roll','First Roll','Complete an aileron roll','s');
@@ -7681,10 +8612,10 @@ A_('distance','desert','Desert Postcard','Reach the desert');
 A_('distance','tundra','Northern Postcard','Reach the tundra');
 A_('distance','jungle','Jungle Postcard','Reach the jungle');
 A_('distance','circle','Full Circle','In one flight, cross all four countries and return to the forest');
-A_('sights','deer','Deer Friend','Pass close to deer and carry safely on');
-A_('sights','bears','Ice Neighbors','See 10 bears up close, all flights together','',10,'t.bears');
-A_('sights','coyotes','Desert Trickster','See 10 coyotes up close, all flights together','',10,'t.coyotes');
-A_('sights','crocs','See You Later','Pass 20 crocodiles safely, all flights together','',20,'t.crocs');
+A_('sights','deer','Deer Friend','Pass deer at close-call range and carry safely on');
+A_('sights','bears','Ice Neighbors','Pass 10 bears at close-call range, all flights together','',10,'t.bears');
+A_('sights','coyotes','Desert Trickster','Pass 10 coyotes at close-call range, all flights together','',10,'t.coyotes');
+A_('sights','crocs','See You Later','Pass 20 crocodiles at close-call range and carry safely on, all flights together','',20,'t.crocs');
 A_('sights','aboard','All Aboard','Fly under a trestle while the train is crossing');
 A_('sights','pass5','Overtaker I','Safely pass 5 planes in one flight','',5,'f.planes');
 A_('sights','pass10','Overtaker II','Safely pass 10 planes in one flight','',10,'f.planes');
@@ -7712,11 +8643,18 @@ A_('crashes','hitboat','Rocking the Boat','Crash into a riverboat');
 A_('crashes','heartbreak','So Close to the Bank','Crash with more than 30,000 points unbanked','a');
 A_('crashes','heartbreak50','Slipped Through','Crash with more than 50,000 points unbanked','a');
 A_('crashes','heartbreak100','Lost the Lot','Crash with more than 100,000 points unbanked','a');
+A_('crashes','heartbreak200','Cash Crash','Crash with more than 200,000 points unbanked','a');
+A_('crashes','heartbreak300','Burned the Bank','Crash with more than 300,000 points unbanked','a');
+A_('crashes','heartbreak500','Half a Million Gone','Crash with 500,000 or more points unbanked','a');
+A_('crashes','bellyup','Belly Up','Crash while upside down','m');
+A_('crashes','hitcabin','Unexpected Guest','Crash into a log cabin');
+A_('crashes','hitsaloon','Last Call','Crash into a saloon (or any building in a western town)');
+A_('crashes','hittemple','Ancient Impact','Crash into a jungle temple');
 }
 const awardBy=Object.fromEntries(AWARDS.map(a=>[a.id,a]));
-const MODE_WORDS={'':'',a:'Arcade',s:'Arcade · Sim'};
-const NEARBY={deer:110,bears:130,coyotes:130,crocs:70, /* feet to one side, as the animal is passed */
-  past:60};                                            /* feet beyond it before it counts as safely passed */
+const MODE_WORDS={'':'',a:'Arcade',s:'Arcade · Sim',m:'Simulation'};
+const NEARBY={past:60};  /* feet beyond it before it counts as safely passed */
+const SIGHT_NEAR=10;    /* an animal counts only from close-call range: this many feet between the aeroplane and the animal */                                            /* feet beyond it before it counts as safely passed */
 const TEST_NM=2, SKI_GAP=.2;
 /* the hangar's two stamps cannot tell coins and cans given by the debug code from ones that were flown for */
 const GIVEN_SHUTS=['fullhangar','freshcoat','palette','paintshop'];
@@ -7736,7 +8674,7 @@ const stampCount=()=>AWARDS.filter(a=>awards().got[a.id]).length;
 
 /* ----- this flight ----- */
 let FL=null;
-function awardsFlight(){FL={got:[],styles:new Set(),wet:0,wetBest:0,wetOff:9,one:0,oneBest:0,oneOff:9,sandruns:0,close:0,hair:0,chain:0,chains20:0,chains40:0,planes:0,show:new Set(),
+function awardsFlight(){FL={got:[],styles:new Set(),skiFt:0,oneLogs:0,sandruns:0,close:0,hair:0,chain:0,chains20:0,chains40:0,planes:0,show:new Set(),
   lands:new Set(),away:false,seen:new WeakMap(),surfT:0,surf:''};}
 awardsFlight();
 /* quiet: credit for what the saves already show, with no fanfare and nothing counted toward a flight */
@@ -7761,16 +8699,18 @@ function seeNew(id,li){
   if(!isNew(id))return;changeAwards(b=>{delete b.fresh[id];});showNew();
   li.classList.remove('unseen');const m=li.querySelector('.newmark');if(m){m.classList.add('going');setTimeout(()=>m.remove(),300);}
   const said=li.querySelector('.said');if(said)said.textContent=said.textContent.replace(/^New[^.]*\. /,'');
-  canPop();showPaintLock();if(page==='log')fillLogbook();
+  canPop(li);showPaintLock();if(page==='log')fillLogbook();
 }
-let canQueue=0,canBusy=false;
-function canPop(){canQueue++;if(!canBusy)nextCan();}
-function nextCan(){
-  const e=$('canpop');
-  if(!canQueue){canBusy=false;e.hidden=true;return;}
-  canQueue--;canBusy=true;e.hidden=true;void e.offsetWidth;e.hidden=false;
+/* the can pops up over the card that was clicked, quickly, and is gone again in under a second. Each click has its own */
+function canPop(li){
+  const src=$('canpop'),e=document.createElement('div');e.className='canquick';e.setAttribute('aria-hidden','true');
+  e.innerHTML=src.innerHTML;
+  const r=li&&li.isConnected?li.getBoundingClientRect():null;
+  e.style.left=(r?r.left+r.width/2:innerWidth/2)+'px';e.style.top=(r?r.top+r.height/2:innerHeight/2)+'px';
+  document.body.append(e);
+  const live=$('canlive');if(live){live.textContent='';live.textContent='+1 paint can';}
   try{audioStart();chime(5);}catch(_){}
-  setTimeout(nextCan,1500);
+  setTimeout(()=>e.remove(),800);
 }
 function reach(list,value){for(const id of list)if(value>=awardBy[id].need)earn(id);}
 function addTally(key,list){const b=changeAwards(b=>{b.tally[key]=(+b.tally[key]||0)+1;});reach(list,b.tally[key]);}
@@ -7785,11 +8725,17 @@ function sawUnder(what,style){
 }
 const trainOn=e=>e.t0!==undefined&&TRAIN.some(c=>Math.abs(trainHead(e)-c.off)<=e.b.w);
 /* called as a bridge or log is scored in Arcade */
-function skiedUnder(what){if(stamping()&&S.wetN>0&&surfAt(S.z)===0)earn(what==='bridge'?'splash':'logskim');}
+function skiedUnder(what){if(!stamping()||!(S.wetN>0&&surfAt(S.z)===0))return;
+  if(what==='bridge')addTally('skibridges',['splash']);
+  else{addTally('skilogs',['logskim']);if(S.wetN===1&&!S.sandN)reach(['onewheel'],++FL.oneLogs);}}
+/* water skied: counted along as it is flown, written down every so often and when the flight is put away */
+const SKI_FLUSH=300;
+const skiNM=()=>((+awards().tally.skift||0)+(FL?FL.skiFt:0))/NM;
+function flushSki(){if(!FL||!(FL.skiFt>0)||!SAVE.pid)return;const ft=FL.skiFt;FL.skiFt=0;changeAwards(b=>{b.tally.skift=(+b.tally.skift||0)+ft;});}
 function sawSandRun(){if(!stamping()||!S.arcade)return;FL.sandruns++;reach(['beach'],FL.sandruns);}
 function sawClose(gap){if(!stamping())return;FL.close++;reach(['shave1','shave2','daring1','daring2','daring3'],FL.close);
   if(gap<2){FL.hair++;reach(['hair','whisker1','whisker2','whisker3'],FL.hair);}}
-function sawBrush(){if(stamping())addTally('brushes',['barber']);}
+function sawBrush(){}
 /* an aerobatic move that has just been scored. under: what it went through or round, if anything */
 function sawStunt(kind,under){
   if(!stamping())return;
@@ -7800,7 +8746,7 @@ function sawStunt(kind,under){
 function sawInvertedUnder(what){if(!stamping())return;FL.show.add('inverted');if(what==='bridge')earn('topsy');}
 /* a chain has run out safely and been banked */
 function sawBank(links,mult,sum){
-  if(!stamping())return;reach(['haul1','haul2','haul3'],sum);
+  if(!stamping())return;reach(['safe1','safe2','safe3'],sum);
   if(sum>=20000)reach(['five20'],++FL.chains20);if(sum>=40000)reach(['three40'],++FL.chains40);FL.chain=Math.max(FL.chain,links);reach(['linked1','linked2','linked3'],links);if(mult>=10)earn('tenx');
   if(['roll','loop','inverted'].every(k=>FL.show.has(k)))earn('airshow');
 }
@@ -7810,7 +8756,11 @@ function sawChainEnd(){if(FL)FL.show.clear();}
 /* as the aircraft is lost, before anything is cleared away. unbanked: what the chain was still holding */
 function sawCrash(why,unbanked){
   if(!stamping()||S.mode!=='fly'||S.bound.auto)return;
+  flushSki();
   addTally('crashes',CRASH_IDS);if(why==='plane')earn('midair');if(why==='craft'&&craftWho)earn(['hitkayak','hitoff','hitsled','hitboat'][craftWho.kind]);if(unbanked>30000)earn('heartbreak');if(unbanked>50000)earn('heartbreak50');if(unbanked>100000)earn('heartbreak100');
+  if(unbanked>200000)earn('heartbreak200');if(unbanked>300000)earn('heartbreak300');if(unbanked>=500000)earn('heartbreak500');
+  if(S.sim&&S.up&&S.up[1]<-.3)earn('bellyup');
+  if(why==='building'){const k=hitBuilding;earn(k==='cabin'||k==='cabinS'?'hitcabin':k==='temple'?'hittemple':'hitsaloon');}
 }
 const CRASH_IDS=['crash1','crash10','crash20','crash50','crash100'];
 /* every point ever banked, counting what this flight has banked and not yet written down */
@@ -7827,14 +8777,11 @@ function awardsStep(dt){
   const here=((awards().flown[plane().id]||0)+S.dist-S.bankedDist)/NM;
   if(here>=TEST_NM&&!awards().got.testpilot&&typesFlown(awards(),plane().id)>=3)earn('testpilot');
   if(S.arcade){
-    reach(['safe1','safe2','safe3'],A.score);
-    if(!awards().got.million)reach(['million'],allBanked());
-    /* skiing: a moment off the surface is forgiven, as it is by the scoring */
+    reach(['haul1','haul2','haul3','million'],A.score); /* banked this flight: a crash ends the flight, so it is always without crashing */
+    /* miles of water skied, over every flight */
     const surf=surfAt(S.z),water=S.wetN>0&&surf===0;
-    if(water){FL.wet+=dt;FL.wetOff=0;}else{FL.wetOff+=dt;if(FL.wetOff>SKI_GAP)FL.wet=0;}
-    if(water&&S.wetN===1&&!S.sandN){FL.one+=dt;FL.oneOff=0;}else{FL.oneOff+=dt;if(FL.oneOff>SKI_GAP||S.wetN===2)FL.one=0;}
-    FL.wetBest=Math.max(FL.wetBest,FL.wet);FL.oneBest=Math.max(FL.oneBest,FL.one);
-    reach(['wet1','wet2','wet3'],FL.wet);reach(['onewheel'],FL.one);
+    if(water){FL.skiFt+=S.speed*dt;if(FL.skiFt>=SKI_FLUSH)flushSki();}
+    if(!(awards().got.wet3))reach(['wet1','wet2','wet3'],skiNM());
     const on=S.sandN?'sandbar':S.wetN?['water','riverbed','ice'][surf]:'';
     if(on!==FL.surf){FL.surf=on;FL.surfT=0;}else if(on){FL.surfT+=dt;
       if(FL.surfT>.35&&!awards().surfaces.includes(on)){const b=changeAwards(b=>{if(!b.surfaces.includes(on))b.surfaces.push(on);});reach(['surfaces'],b.surfaces.length);}}
@@ -7842,11 +8789,19 @@ function awardsStep(dt){
   sightsStep();companyStep();craftAwards();
 }
 /* each animal counts once a flight: marked as it comes abreast, and counted once safely by */
+/* how near the aeroplane is to an animal: the gap between the hull and the animal's body (crocodiles: their own shape) */
+function sightGap(kind,q,pts){
+  if(kind==='crocs'){let m=99;for(const k of q.caps||[])for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b);m=Math.min(m,Math.sqrt(d2)-lerp(k.r,k.r1,t));}return m;}
+  const s=q.s||1,r=(kind==='deer'?1.6:2.4)*s,by=q.y+(kind==='deer'?2.6:2)*s;let m=99;
+  for(const p of pts)m=Math.min(m,Math.hypot(p[0]-q.x,p[1]-by,p[2]-q.z)-r);return m;
+}
 function sightsStep(){
+  let pts=null;
   for(const c of chunks.values())for(const kind of['deer','bears','coyotes','crocs'])for(const q of c[kind]){
     const ahead=q.z-S.z,state=FL.seen.get(q);
-    if(state===undefined){if(ahead<=12&&ahead>-12&&Math.abs(q.x-S.x)<NEARBY[kind]){FL.seen.set(q,'abreast');
-        if(kind==='bears'||kind==='coyotes')addTally(kind,[kind]);}}
+    if(state===undefined){if(ahead<=30&&ahead>-30&&Math.abs(q.x-S.x)<45&&S.y-q.y<40){pts=pts||hullWorld(planeMatrix());
+      if(sightGap(kind,q,pts)<SIGHT_NEAR){FL.seen.set(q,'abreast');
+        if(kind==='bears'||kind==='coyotes')addTally(kind,[kind]);}}}
     else if(state==='abreast'&&ahead<-NEARBY.past){FL.seen.set(q,'passed');
       if(kind==='deer')earn('deer');else if(kind==='crocs')addTally('crocs',['crocs']);}
   }
@@ -7891,7 +8846,6 @@ function creditSecond(){
   const crashes=Math.max(0,Math.floor(+SAVE.get('flights')||0));
   const b=changeAwards(b=>{b.tally.crashes=Math.max(+b.tally.crashes||0,crashes);b.credited2=true;});
   for(const id of CRASH_IDS)if(b.tally.crashes>=awardBy[id].need)earn(id,true);
-  if((+SAVE.get('banked')||0)>=awardBy.million.need)earn('million',true);
 }
 function creditFirst(){
   if(!SAVE.pid||!SAVE.held()||awards().credited)return;
@@ -7900,7 +8854,6 @@ function creditFirst(){
   for(const id of['arch1','arch2','arch3'])quiet(id,most('bridges'));
   for(const id of['timber1','timber2','timber3'])quiet(id,most('logs'));
   for(const id of['cross1','cross2','cross3'])quiet(id,most('dist')/NM);
-  for(const id of['safe1','safe2','safe3'])quiet(id,num(arc.score));
   quiet('century',totals.dist/NM);
   loadHangar();loadPaintbox();
   if(PLANES.every(p=>p.unlocked()))earn('fullhangar',true);
@@ -7931,6 +8884,7 @@ function progress(a){
   if(where==='f')return null; /* progress is shown only for what adds up from flight to flight */
   if(key==='nm')v=totals.dist/NM;
   else if(key==='banked')v=allBanked();
+  else if(key==='skinm')return Math.min(a.need,Math.floor(skiNM()*10)/10);
   else if(key==='surfaces')v=b.surfaces.length;
   else if(key==='types')v=typesFlown(b);
   else if(key==='planes'){loadHangar();v=PLANES.filter(p=>p.unlocked()).length;}
