@@ -8002,6 +8002,16 @@ function cbCineTarget(){const m=CB.msl,p=CB.pm,h=CB.cineHold; /* [x,y,z, weight 
   if(m&&m.cine)return[S.x*.4+m.x*.6,S.y*.4+m.y*.6+2,S.z*.4+m.z*.6,.8,.3,5];
   if(h)return[S.x*(1-h.w)+h.x*h.w,S.y*(1-h.w)+h.y*h.w,S.z*(1-h.w)+h.z*h.w,.8,.3,5];
   return null;}
+/* the chase camera's cinematics: [eye, look-at, how fast it follows] */
+function cbChaseCam(){const m=CB.msl,p=CB.pm,h=CB.cineHold,e=CB.en;
+  /* the camera rides a little above and to one side of the missile, never straight behind it, so its blast does not hide what we are looking at */
+  const at=(q,d,back,side,up)=>[q[0]-d[0]*back+d[2]*side,q[1]-d[1]*back+up,q[2]-d[2]*back-d[0]*side];
+  if(p&&p.st==='arm'){const d=[p.dx,p.dy,p.dz],P=[p.x,p.y,p.z];return{eye:[P[0]+p.side*13-d[0]*24,P[1]+7,P[2]-d[2]*24],tg:[P[0],P[1],P[2]+d[2]*3],k:9};}
+  if(p&&p.st==='chase'){const d=[p.dx,p.dy,p.dz],P=[p.x,p.y,p.z];return{eye:at(P,d,34,p.side*20,9),tg:[P[0]+d[0]*34,P[1]+d[1]*34,P[2]+d[2]*34],k:13};}
+  if(p&&p.cine&&e){const d=[p.dx,p.dy,p.dz],P=[p.x,p.y,p.z];return{eye:at(P,d,36,p.side*22,9),tg:[(P[0]+e.x*2)/3,(P[1]+e.y*2)/3,(P[2]+e.z*2)/3],k:8};}
+  if(m&&m.cine){const d=[m.dx,m.dy,m.dz];m.cs=m.cs||(Math.random()<.5?-1:1);return{eye:at([m.x,m.y,m.z],d,42,m.cs*24,11),tg:[S.x,S.y+2,S.z],k:7};} /* above and to the side of the enemy's missile, looking at yourself dropping the flares */
+  if(h){CB.hs=CB.hs||(Math.random()<.5?-1:1);return{eye:[h.x+CB.hs*26,h.y+9,h.z-40],tg:[h.x,h.y,h.z],k:7};}
+  return null;}
 function cbFire(){
   const e=CB.en;if(!e||e.t<2.5||CB.pm||CB.pmCd>0||S.mode!=='fly')return;
   const r=Math.random(),side=CB.pside=-(CB.pside||1),first=!CB.en.evaded; /* the enemy always gets clear of the first missile, a flare or a roll; after that a third each */
@@ -10242,7 +10252,15 @@ function render(ov){
     /* close behind and level: it follows the heading only, so the horizon stays flat whatever the aeroplane does */
     chaseYaw+=wrapA(S.heading-chaseYaw)*Math.min(1,dt*3.5);
     const sc=plane().tune.scale,fx=Math.sin(chaseYaw),fz=Math.cos(chaseYaw),ex=S.x-fx*72*sc,ez=S.z-fz*72*sc;
-    eye=[ex,Math.max(S.y+17*sc,groundAt(ex,ez)+7),ez];const tg=[S.x+fx*34,S.y+3,S.z+fz*34];fw=norm(sub(tg,eye));upv=[0,1,0];
+    eye=[ex,Math.max(S.y+17*sc,groundAt(ex,ez)+7),ez];let tg=[S.x+fx*34,S.y+3,S.z+fz*34];
+    if(CITY&&!S.title&&!S.bay){ /* a cinematic: the camera leaves its place behind the jet and goes to the action, then comes back */
+      const cc=CB.cz>0?cbChaseCam():null,tn3=performance.now(),dc=Math.min(.1,(tn3-(window.__ccT||tn3))/1000);window.__ccT=tn3;
+      if(cc){const k=1-Math.exp(-dc*cc.k);if(!window.__ccE){window.__ccE=eye.slice();window.__ccG=tg.slice();}
+        for(let i=0;i<3;i++){window.__ccE[i]+=(cc.eye[i]-window.__ccE[i])*k;window.__ccG[i]+=(cc.tg[i]-window.__ccG[i])*k;}}
+      if(window.__ccE&&CB.cz>0){const zc=CB.cz*CB.cz*(3-2*CB.cz),ce=window.__ccE;
+        eye=[lerp(eye[0],ce[0],zc),Math.max(lerp(eye[1],ce[1],zc),groundAt(ce[0],ce[2])+5),lerp(eye[2],ce[2],zc)];tg=[lerp(tg[0],window.__ccG[0],zc),lerp(tg[1],window.__ccG[1],zc),lerp(tg[2],window.__ccG[2],zc)];}
+      if(!(CB.cz>0))window.__ccE=null;}
+    fw=norm(sub(tg,eye));upv=[0,1,0];
     CAMR=norm(cross(fw,upv));CAMU=norm(cross(CAMR,fw));focus=72;
     VP=mmul(persp(Math.min(1.4,Math.max(.85,2*Math.atan(Math.tan(.43)*1.4/asp))),asp,2,3600),lookAt(eye,add(eye,fw),upv));
   }else{CAMR=cr;CAMU=cu;VP=mmul(persp(fovy,asp,20,3600),lookAt(eye,target,[0,1,0]));}
