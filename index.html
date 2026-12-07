@@ -7330,10 +7330,12 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',dropControls);
-canvas.addEventListener('pointerdown',e=>{canvas.focus();audioStart();takeControl();if(e.pointerType!=='mouse'){touch={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);}});
+canvas.addEventListener('pointerdown',e=>{canvas.focus();audioStart();takeControl();if(e.pointerType!=='mouse'){touch={id:e.pointerId,x:e.clientX,y:e.clientY,t0:performance.now(),moved:0,fired:false};CB.touchUser=true;canvas.setPointerCapture(e.pointerId);
+  /* the secret level: a tap is the SPACE bar, instantly while the flare gauge is open */
+  const q=CB.msl&&CB.msl.q&&CB.msl.q.res===0;if(CITY&&S.mode==='fly'&&q){CB.edge=true;touch.fired=true;}}});
 canvas.addEventListener('pointermove',e=>{if(touch&&e.pointerId===touch.id){const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
-  touchSteer=Math.abs(dx)<8?0:clamp(-dx/55,-1,1);touchClimb=Math.abs(dy)<12?0:clamp(-dy/60,-1,1);}});
-for(const n of['pointerup','pointercancel'])canvas.addEventListener(n,e=>{if(touch&&e.pointerId===touch.id){touch=null;touchSteer=touchClimb=0;}});
+  touch.moved=Math.max(touch.moved,Math.hypot(dx,dy));touchSteer=Math.abs(dx)<8?0:clamp(-dx/55,-1,1);touchClimb=Math.abs(dy)<12?0:clamp(-dy/60,-1,1);}});
+for(const n of['pointerup','pointercancel'])canvas.addEventListener(n,e=>{if(touch&&e.pointerId===touch.id){if(n==='pointerup'&&CITY&&S.mode==='fly'&&!touch.fired&&touch.moved<14&&performance.now()-touch.t0<400)CB.edge=true;touch=null;touchSteer=touchClimb=0;}});
 function again(){reset(-520,undefined,{arcade:S.arcade});canvas.focus();}
 $('tomenu').addEventListener('click',()=>openMenu());
 $('invert').addEventListener('click',()=>toggleInvert());
@@ -7893,7 +7895,7 @@ function cbMissileEnds(dodged){
 function cbEnemy(){
   const s=Math.random()<.5?-1:1;
   CB.en={s,x:s*150,y:108,z:S.z+440,gap:440,h:0,p:0,r:s*Math.PI,hp:80,max:80,t:0,ph:Math.random()*6.28,bomb:1.6};
-  CB.msg='ENEMY JET · SPACE: FIRE MISSILE · DODGE THE BOMBS';CB.msgCol='amber';CB.msgT=5;
+  CB.msg='ENEMY JET · '+(CB.touchUser?'TAP':'SPACE')+': FIRE MISSILE · DODGE THE BOMBS';CB.msgCol='amber';CB.msgT=5;
 }
 function cbEnemyEnds(msg,col,kill){
   CB.en=null;EDGEMODE=false;CB.phase='missile';CB.mLeft=cbRand(2,4);CB.gap=3;CB.msg=msg;CB.msgCol=col;CB.msgT=2.4;if(kill)CB.kills++;
@@ -8110,7 +8112,7 @@ function cbGauge(m){
   c.textAlign='center';c.font='bold 52px ui-monospace,monospace';c.fillStyle=res===1?'#7dff9a':res>1?'#ff6b5e':'#ffe27a';
   c.shadowColor='#000';c.shadowBlur=8;
   c.fillText(res===0?'FLARE':res===1?'FLARED!':'MISSED',cx,cy-4);
-  if(res===0){c.font='bold 24px ui-monospace,monospace';c.fillStyle='#fff';c.fillText('SPACE IN THE GREEN',cx,cy+34);}
+  if(res===0){c.font='bold 24px ui-monospace,monospace';c.fillStyle='#fff';c.fillText(CB.touchUser?'TAP IN THE GREEN':'SPACE IN THE GREEN',cx,cy+34);}
   c.shadowBlur=0;
 }
 function cbHud(VP){
@@ -8136,7 +8138,7 @@ function cbHud(VP){
   if(m&&live&&!m.seen){const p=proj([m.x,m.y,m.z]);if(p&&p[0]>.04&&p[0]<.96&&p[1]>.06&&p[1]<.94)m.seen=true;}
   cbGauge(live?m:null);
   CBHUD.msg.textContent=CB.msgT>0?CB.msg:'';CBHUD.msg.className=CB.msgCol;
-  CBHUD.flares.textContent=CB.phase==='enemy'?(CB.pm||CB.pmCd>0?'RELOADING':'MISSILE · SPACE'):'';
+  CBHUD.flares.textContent=CB.phase==='enemy'?(CB.pm||CB.pmCd>0?'RELOADING':(CB.touchUser?'MISSILE · TAP':'MISSILE · SPACE')):'';
   const e=CB.en;
   if(e&&live&&e.t>1.5){const p=proj([e.x,e.y,e.z]),d=Math.round(Math.hypot(e.x-S.x,e.y-S.y,e.z-S.z));
     CBHUD.tgt.hidden=!p;if(p){CBHUD.tgt.style.left=(p[0]*100)+'%';CBHUD.tgt.style.top=(p[1]*100)+'%';CBHUD.tgt.firstChild.textContent=d+' FT';CBHUD.tgt.querySelector('s').style.width=Math.max(0,e.hp/e.max*100)+'%';}
