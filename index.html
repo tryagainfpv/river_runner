@@ -272,6 +272,7 @@ canvas{display:block;width:100%;height:100%;outline:none}
 .keys{margin:8px 0 0;font:500 18px/1.1 var(--hand);color:var(--lead);text-align:center}
 
 #card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(.7deg);width:min(430px,calc(100% - 24px));max-height:calc(100% - 20px);display:flex}
+@media (min-aspect-ratio:13/10){#card{left:auto;right:3%;transform:translateY(-50%) rotate(.7deg)}}
 #card .sheet{box-sizing:border-box;width:100%;overflow:auto;padding:16px 18px 15px 46px}
 #card header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:9px}
 #card .fields{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:5px}
@@ -917,7 +918,7 @@ function program(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_S
 function attr(loc,size,stride,off,div){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,stride,off);gl.vertexAttribDivisor(loc,div||0);}
 function mesh(geo){if(mesh.zmap){const v=geo.v;for(let i=2;i<v.length;i+=10)v[i]=mesh.zmap(v[i]);} /* a fuselage lengthened or shortened to its real proportions (see c2_planes.js) */
   if(mesh.pre)mesh.pre(geo);if(mesh.log)mesh.log.push(geo);const data=new Float32Array(geo.v),vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-  attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);gl.bindVertexArray(null);return{vao,buf,n:data.length/10,geo:window.__keepGeo?geo:undefined};}
+  attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);gl.bindVertexArray(null);return{vao,buf,n:data.length/10,data,geo:window.__keepGeo?geo:undefined};}
 function instanced(base,list){/* list: [x,y,z,rot, sx,sy,sz,tint]* */
   const vao=gl.createVertexArray(),ib=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,base.buf);attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);
   gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(list),gl.STATIC_DRAW);attr(3,4,32,0,1);attr(4,4,32,16,1);gl.bindVertexArray(null);return{vao,buf:ib,n:base.n,count:list.length/8};}
@@ -5271,8 +5272,12 @@ function iceAt(z){return sstep(.4,.72,bioW(z)[2]);} /* the whole of the tundra i
 /* what the tyres find: 0 water, 1 dry riverbed, 2 ice */
 const surfAt=z=>bioW(z)[1]>.5?1:iceAt(z)>.5?2:0;
 /* tundra gusts push sideways, feet per second. Gentle: the stick easily overcomes them. */
-function windAt(z){const t=bioW(z)[2];if(!t)return 0;const zr=z-MZ;
-  return 10*t*sstep(.55,1.05,Math.sin(zr/390+P[1])+.5*Math.sin(zr/157+P[3]))*(Math.sin(zr/1210+P[0])>=0?1:-1);}
+function windAt(z){const w=bioW(z),zr=z-MZ;let out=0;
+  /* every country has its own gusts: strength, gust spacing and phase differ, the push is the same sideways drift */
+  const AMP=[7,8,10,7],K=[[330,131,1040],[420,173,1330],[390,157,1210],[300,119,980]];
+  for(let b=0;b<4;b++){if(!w[b])continue;const k=K[b];
+    out+=AMP[b]*w[b]*sstep(.55,1.05,Math.sin(zr/k[0]+P[(b+1)%P.length])+.5*Math.sin(zr/k[1]+P[(b+3)%P.length]))*(Math.sin(zr/k[2]+P[b%P.length])>=0?1:-1);}
+  return out;}
 
 /* terrain height at distance d from the shore, side sd */
 function landHeight(k,x,z,sd,d){
@@ -6403,12 +6408,12 @@ function* buildChunk0(i,job){
       if(near.some(b=>Math.abs(b.z-z)<40)||nearEdge(z)||sandHeightOn(c.bars,x,z))continue;
       c.crocs.push(makeCroc(x,.12,z,rot,'k'+i+'.'+q));wake(x,z,3.2,11,.55);}}
   /* bears along the banks and out on the ice; they amble off as the Cub comes by */
-  if(WC[2]>.5&&R()<.35){const n=R()<.3?2:1,s=R()<.5?-1:1,z=z0+30+R()*(CH-60),onIce=iceAt(z)>.9&&R()<.6,w=halfW(z,s),oo=onIce?-(8+R()*w*.7):1.5+R()*6;
+  if(WC[2]>.5&&R()<.04){const n=R()<.15?2:1,s=R()<.5?-1:1,z=z0+30+R()*(CH-60),onIce=iceAt(z)>.9&&R()<.6,w=halfW(z,s),oo=onIce?-(8+R()*w*.7):1.5+R()*6;
     if(!near.some(b=>Math.abs(b.z-z)<45)&&!nearEdge(z))for(let q=0;q<n;q++){const bz=z+q*13,x=cx(bz)+s*(halfW(bz,s)+oo+q*3);
       c.bears.push({x,y:onIce?.1:Math.max(.1,ground(x,bz)),z:bz,rot:R()*6.28,s:q?1.1:1.75,run:0,vx:0,vz:0,rears:!q&&R()<.6,up:0,side:s});}}
   /* coyotes trot the dry bed and nose along the foot of the cliffs */
-  if(WC[1]>.5&&z0-MZ>0&&R()<.36){const n=R()<.28?2:1,s=R()<.5?-1:1,z=z0+30+R()*(CH-60),onBed=R()<.62,w=halfW(z,s),oo=onBed?-(7+R()*w*.8):2+R()*18,rot=R()*6.28;
-    if(!near.some(b=>Math.abs(b.z-z)<45)&&!nearEdge(z))for(let q=0;q<n;q++){const qz=z+q*11,x=cx(qz)+s*(halfW(qz,s)+oo+q*5);c.coyotes.push({x,y:Math.max(.1,ground(x,qz)),z:qz,rot:rot+q*.4,s:q?1.75:2.1});}}
+  if(WC[1]>.5&&z0-MZ>0&&R()<.11){const n=R()<.15?2:1,s=R()<.5?-1:1,z=z0+30+R()*(CH-60),onBed=R()<.62,w=halfW(z,s),oo=onBed?-(7+R()*w*.8):2+R()*18,rot=R()*6.28;
+    if(!near.some(b=>Math.abs(b.z-z)<45)&&!nearEdge(z))for(let q=0;q<n;q++){const qz=z+q*11,x=cx(qz)+s*(halfW(qz,s)+oo+q*5);c.coyotes.push({x,y:Math.max(.1,ground(x,qz)),z:qz,rot:rot+q*.4,s:q?1.0:1.2});}}
   yield;
   /* a log that sticks straight out into the river has its free end held up by rocks: a stack, a heap, or a few boulders on a little sand bar */
   for(const e of events.list)if(e.type==='wood'&&e.z>=z0&&e.z<z1)for(const[li,L]of e.logs.entries()){if(!L.sup)continue;
@@ -6500,35 +6505,36 @@ function tipBrush(model,pos){
   return null;
 }
 let hitBuilding=''; /* the kind of building last met by hitTest */
+let HP=null; /* the hull point that touched something, for knowing which wing took the blow */
 function hitTest(model,pos,solid){ /* solid: leave out the forest and the banks, the soft edge of the valley */
   const pts=model._w||(model._w=hullWorld(model)); /* worked out once for a given pose, however many times it is tested */
   let HR=0;for(const p of pts){const dx=p[0]-pos[0],dy=p[1]-pos[1],dz=p[2]-pos[2],d=dx*dx+dy*dy+dz*dz;if(d>HR)HR=d;}HR=Math.sqrt(HR)+.5; /* how far the hull reaches from where it is tested */
   const ci=Math.floor(pos[2]/CH),tipOf=tipFlags(model.hull||HULL);
   for(let i=ci-1;i<=ci+1;i++){const c=chunks.get(i);if(!c)continue;
     for(const o of c.obst){if(Math.abs(o.z-pos[2])>150)continue;
-      for(const k of o.caps){if(!capNear(k,pos,HR))continue;for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t)+(k.snag?-.35:.15);if(d2<r*r)return'wood';}}}
+      for(const k of o.caps){if(!capNear(k,pos,HR))continue;for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t)+(k.snag?-.35:.15);if(d2<r*r)return(HP=p,'wood');}}}
     for(const{b}of c.bridges){if(Math.abs(b.z-pos[2])>40)continue;
-      for(const p of pts){const out=Math.abs(p[2]-b.z)-BT/2;if(out>0&&out<10&&p[1]<12&&b.piers.some(q=>Math.abs(p[0]-b.cx-q)<6*(1-out/10)))return'bridge';
-        if(out>.3||p[1]>DECK+(DECK_TOP[b.style]||6))continue;const u=p[0]-b.cx;if(!b.open.some(o=>p[1]<openingTop(o,u)))return'bridge';}}
+      for(const p of pts){const out=Math.abs(p[2]-b.z)-BT/2;if(out>0&&out<10&&p[1]<12&&b.piers.some(q=>Math.abs(p[0]-b.cx-q)<6*(1-out/10)))return(HP=p,'bridge');
+        if(out>.3||p[1]>DECK+(DECK_TOP[b.style]||6))continue;const u=p[0]-b.cx;if(!b.open.some(o=>p[1]<openingTop(o,u)))return(HP=p,'bridge');}}
     for(const k of c.rocks){if(Math.abs(k.z-pos[2])>34||Math.abs(k.x-pos[0])>34||pos[1]-19>k.top)continue;
-      for(const p of pts)if(p[1]<k.top&&rockGap(k,p)<0)return'rock';}
+      for(const p of pts)if(p[1]<k.top&&rockGap(k,p)<0)return(HP=p,'rock');}
     for(const k of c.blocks){if(Math.abs(k.z-pos[2])>70||Math.abs(k.x-pos[0])>70)continue;const cs=Math.cos(k.rot),sn=Math.sin(k.rot);
-      for(const p of pts){if(p[1]>k.y1||p[1]<k.y0)continue;const dx=p[0]-k.x,dz=p[2]-k.z;if(Math.abs(cs*dx-sn*dz)<k.hx&&Math.abs(sn*dx+cs*dz)<k.hz){hitBuilding=k.kind||'';return'building';}}}
+      for(const p of pts){if(p[1]>k.y1||p[1]<k.y0)continue;const dx=p[0]-k.x,dz=p[2]-k.z;if(Math.abs(cs*dx-sn*dz)<k.hx&&Math.abs(sn*dx+cs*dz)<k.hz){hitBuilding=k.kind||'';return(HP=p,'building');}}}
     for(const k of c.low){if(Math.abs(k.z-pos[2])>45||pos[1]>24||!capNear(k,pos,HR))continue;
-      for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t);if(d2<r*r)return'wood';}}
+      for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t);if(d2<r*r)return(HP=p,'wood');}}
     for(const q of c.crocs){if(Math.abs(q.z-pos[2])>34||Math.abs(q.x-pos[0])>34||pos[1]>13)continue;
-      for(const k of q.caps)for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t);if(d2<r*r)return'croc';}}
+      for(const k of q.caps)for(const p of pts){const[d2,t]=segDist2(p,k.a,k.b),r=lerp(k.r,k.r1,t);if(d2<r*r)return(HP=p,'croc');}}
     for(const t of c.itrees){if(Math.abs(t[1]-pos[2])>32||Math.abs(t[0]-pos[0])>32)continue; /* the trees of a river island are solid, but for the very tips of the wings */
-      for(let q=0;q<pts.length;q++){if(tipOf[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=f<t[5]?t[6]:t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return'isle';}}
+      for(let q=0;q<pts.length;q++){if(tipOf[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=f<t[5]?t[6]:t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return(HP=p,'isle');}}
     if(!solid)for(const t of c.trees){if(Math.abs(t[1]-pos[2])>32||Math.abs(t[0]-pos[0])>32)continue; /* the bank's trees: as on an island, the outer half of a wing may drag through; any deeper is a crash */
-      for(let q=0;q<pts.length;q++){if(tipOf[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return'tree';}}
+      for(let q=0;q<pts.length;q++){if(tipOf[q])continue;const p=pts[q],f=(p[1]-t[2])/t[3];if(f<.1||f>.96)continue;const r=t[4]*(1-f*.72)*.82,dx=p[0]-t[0],dz=p[2]-t[1];if(dx*dx+dz*dz<r*r)return(HP=p,'tree');}}
   }
-  for(const p of pts){const f=frAt(p[2]);if(f>0&&p[1]<groundAt(p[0],p[2])+f)return'falls';} /* the face of a waterfall is solid */
+  for(const p of pts){const f=frAt(p[2]);if(f>0&&p[1]<groundAt(p[0],p[2])+f)return(HP=p,'falls');} /* the face of a waterfall is solid */
   if(!solid){ /* the ground is looked up for every point of the hull only when the aeroplane is near it: well above the highest ground nearby, none of the points can touch */
     let ylo=1e9;for(const p of pts)if(p[1]<ylo)ylo=p[1];
     const ix=Math.floor(pos[0]/16),iz=Math.floor(pos[2]/16);let gmax=-1e9;for(let a=0;a<9;a++)gmax=Math.max(gmax,gCell(ix+a%3-1,iz+(a/3|0)-1));
     if(ylo>gmax+8)return null;
-    for(const p of pts)if(p[1]<ground(p[0],p[2]))return'ground';}
+    for(const p of pts)if(p[1]<ground(p[0],p[2]))return(HP=p,'ground');}
   return null;
 }
 /* ---------- variety in the river: forks round a wooded island, beaches along the bank, waterfalls ----------
@@ -6705,7 +6711,7 @@ function reset(startZ,seed,o={}){
   S.title=!!o.title;S.bay=!!o.bay;S.bayAI=null;
   riverPW=S.title?1:riverFor(plane());
   newCourse(seed===undefined?(Math.random()*4294967296)>>>0:seed,o.mz,o.arcade);
-  Object.assign(S,{bonkV:0,bonkAt:-9,brushSnd:-9,mode:o.mode||'intro',arcade:!!o.arcade,speed:SPEED*plane().tune.speed,air:0,introT:0,since:0,tookAt:-1,airtime:0,bankedDist:0,bankedTime:0,wetN:0,sandN:0,sandT:0,why:'',screen:[.3,.6],x:0,y:40,z:startZ,startZ,heading:0,roll:0,vy:0,pitch:0,vroll:0,skim:false,touchL:false,touchR:false,bridges:0,logs:0,coins0:coinsEarned(),tail:null,look:o.mode==='menu'&&!o.title?1:0,dist:0,t:0,flown:0,crashT:0,camX:0,camY:20,prop:0,fall:null,paused:false});
+  Object.assign(S,{fall:null,bonkV:0,bonkAt:-9,brushSnd:-9,mode:o.mode||'intro',arcade:!!o.arcade,speed:SPEED*plane().tune.speed,air:0,introT:0,since:0,tookAt:-1,airtime:0,bankedDist:0,bankedTime:0,wetN:0,sandN:0,sandT:0,why:'',screen:[.3,.6],x:0,y:40,z:startZ,startZ,heading:0,roll:0,vy:0,pitch:0,vroll:0,skim:false,touchL:false,touchR:false,bridges:0,logs:0,coins0:coinsEarned(),tail:null,look:o.mode==='menu'&&!o.title?1:0,dist:0,t:0,flown:0,crashT:0,camX:0,camY:20,prop:0,fall:null,paused:false});
   S.sim=S.mode!=='menu'&&layout==='sim';initSim();
   birds=[];fishes=[];rings=[];drops=[];weeds=[];smoke=[];flakes=[];trails=[[],[]];birdTimer=.2;fishTimer=1;
   streamChunks(S.z,99);
@@ -7665,7 +7671,7 @@ showGear();{const w=gearTarget(plane(),S.z);S.gearT=S.gearT===undefined?w:S.gear
         if(other)knockDown(other);
         /* the bank, its trees (deeper than half a wing) and the buildings are all solid now: only climbing out over the bank brings the autopilot */
         if(hit)crash(hit);else{treeTips(pm,here);if(S.mode==='fly'){wheelBonk(pm);if(logged){scorePasses();if(S.arcade)arcadeUpdate(dt);}sandRun(dt);if(logged)awardsStep(dt);if(S.mode==='fly')boundCheck(dt);}}}}
-  } else if(S.mode==='crash'){
+  } else if(S.mode==='crash'||(S.mode==='over'&&S.fall&&S.fall.live)){
     skimming(dt);
     S.crashT+=dt;const f=S.fall;
     if(f.tip){ /* the taildragger's classic nose-over, onto its back */
@@ -7673,10 +7679,28 @@ showGear();{const w=gearTarget(plane(),S.z);S.gearT=S.gearT===undefined?w:S.gear
       S.pitch=-e*Math.PI;S.roll*=1-Math.min(1,dt*4);S.y=f.base+lerp(5,3.4,e)+Math.sin(e*Math.PI)*6;
       S.x+=f.vx*dt*(1-q);S.z+=f.vz*dt*(1-q);
       if(q<.8)for(let n=0;n<3;n++)drops.push({x:S.x+(Math.random()-.5)*14,y:f.base+.5,z:S.z+Math.random()*9,vx:(Math.random()-.5)*22,vy:7+Math.random()*16,vz:Math.random()*24,age:0,r:.8+Math.random()*1.3,sand:bioMain(S.z)!==2});
-    } else if(!f.wet){f.vy-=38*dt;S.y+=f.vy*dt;S.x+=f.vx*dt;S.z+=f.vz*dt;f.vx*=1-dt*1.5;f.vz*=1-dt*1.8;S.roll+=f.spin*dt;S.pitch-=dt*.9;
-      const floor=Math.max(1.5,ground(S.x,S.z)+2);if(S.y<=floor){S.y=floor;f.wet=true;if(floor<4){splash(S.x,S.z,true);audioSplash();}}}
+      if(q>.3&&!f.off[0]&&!f.off[1])breakWings([0,1],f,f.v*.3);
+    } else if(!f.wet){
+      if(f.parts.length||f.hard)f.vx*=1; /* the fall keeps what speed the blow left */
+      f.vy-=38*dt;S.y+=f.vy*dt;S.x+=f.vx*dt;S.z+=f.vz*dt;
+      {const o={x:S.x,y:S.y,z:S.z,vx:f.vx,vy:f.vy,vz:f.vz};if(glance(o,3.5)){S.x=o.x;S.y=o.y;S.z=o.z;f.vx=o.vx;f.vy=o.vy;f.vz=o.vz;}}
+      f.vx*=1-dt*(f.parts.length?.4:1.5);f.vz*=1-dt*(f.parts.length?.4:1.8);S.roll+=f.spin*dt;S.pitch-=dt*.9;
+      const sh=sandHeight(S.x,S.z)||0,g=Math.max(ground(S.x,S.z),sh),floor=Math.max(1.5,g+2);
+      if(S.y<=floor){S.y=floor;f.wet=true;
+        if(floor<4&&surfAt(S.z)===0&&!sh){ /* into the river: a column of spray, rings spreading, and under she goes */
+          f.water=true;splash(S.x,S.z,true);splash(S.x+(Math.random()-.5)*8,S.z+4,true);rings.push({x:S.x,z:S.z,age:0,life:2.4,r:38});audioSplash();f.sink=0;f.ripT=0;}
+        else{ /* onto the ground: the wings come away and she skids on her belly, throwing dust or ice powder */
+          f.skid=true;breakWings([0,1],f,f.v);const k=f.v*.62;f.vx=Math.sin(S.heading)*k;f.vz=Math.cos(S.heading)*k;f.yaw=(Math.random()<.5?-1:1)*(.25+Math.random()*.5);f.rr=Math.round(S.roll/(Math.PI*2))*Math.PI*2+(Math.random()<.5?-1:1)*.1;}}}
+    else if(f.water){f.sink=Math.min(1,f.sink+dt*.7);S.y=Math.max(S.y-dt*(1.2+5*f.sink),-7);S.pitch+=(-.5-S.pitch)*Math.min(1,dt*1.5);S.roll+=(0-S.roll)*Math.min(1,dt*.8);
+      f.vx*=1-dt*1.2;f.vz*=1-dt*1.2;S.x+=f.vx*dt;S.z+=f.vz*dt;f.ripT-=dt;
+      if(f.ripT<=0&&S.y>-5){f.ripT=.35;rings.push({x:S.x+(Math.random()-.5)*6,z:S.z+(Math.random()-.5)*6,age:0,life:1.6,r:14+Math.random()*8});for(let i=0;i<6;i++)drops.push({x:S.x+(Math.random()-.5)*8,y:.4,z:S.z+(Math.random()-.5)*8,vx:(Math.random()-.5)*5,vy:4+Math.random()*7,vz:(Math.random()-.5)*5,age:0,r:.3+Math.random()*.4});}}
+    else if(f.skid){const sp=Math.hypot(f.vx,f.vz),fr=Math.exp(-dt*(.55+(sp<25?1.6:0)));f.vx*=fr;f.vz*=fr;S.x+=f.vx*dt;S.z+=f.vz*dt;
+      const g=Math.max(ground(S.x,S.z),sandHeight(S.x,S.z)||0),fl=Math.max(1.5,g+2);S.y+=(fl-S.y)*Math.min(1,dt*14);S.pitch*=1-Math.min(1,dt*3);S.roll+=(f.rr-S.roll)*Math.min(1,dt*3);S.heading+=f.yaw*dt;f.yaw*=1-Math.min(1,dt*1.6);
+      if(sp>4){const dirt=bioMain(S.z)!==2,n=Math.ceil(sp*dt*.55)+2,hx=Math.sin(S.heading),hz=Math.cos(S.heading);
+        for(let i=0;i<n;i++){const o=(Math.random()-.5)*7;drops.push({x:S.x-hx*(2+Math.random()*5)+hz*o,y:g+.5,z:S.z-hz*(2+Math.random()*5)-hx*o,vx:-f.vx*.15+(Math.random()-.5)*12,vy:3+Math.random()*(5+sp*.12),vz:-f.vz*.15+(Math.random()-.5)*12,age:0,r:(dirt?.8:.6)+Math.random()*1.5,sand:dirt});}}}
     else S.y=Math.max(S.y-dt*1.1,-1);
-    if(S.crashT>2.3){S.mode='over';showCard();}
+    if(f.parts.length)stepParts(f,dt);
+    if(S.mode==='crash'&&S.crashT>1.25){S.mode='over';showCard();}
   } else skimming(dt);
   frameCheck();wildlife(dt);trafficStep(dt);craftStep(dt);
   if(S.title){titleStep(dt);return;} /* the opening scene aims its own camera */
@@ -7698,14 +7722,86 @@ function remark(why){
   if(why==='tree'&&land===2)return'Ended up in the snowy treetops.';
   return WHY[why]||'';
 }
+
+/* ---------- a crash: wings that break off ----------
+   The body mesh is split at the outer part of each wing (by x) into a left piece, a right piece and the rest, so a wing can be drawn
+   on its own once it is torn away. */
+function rawMesh(arr){const data=new Float32Array(arr),vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);gl.bindVertexArray(null);
+  let c=[0,0,0];const n=data.length/10;for(let i=0;i<data.length;i+=10){c[0]+=data[i];c[1]+=data[i+1];c[2]+=data[i+2];}
+  return{vao,buf,n,c:n?[c[0]/n,c[1]/n,c[2]/n]:[0,0,0]};}
+function splitWings(body){const d=body.data;if(!d)return null;let span=0;for(let i=0;i<d.length;i+=10)span=Math.max(span,Math.abs(d[i]));
+  const thr=span*.42,A=[[],[]],M=[];
+  for(let t=0;t+29<d.length;t+=30){const x=(d[t]+d[t+10]+d[t+20])/3,dst=x>thr?A[1]:x<-thr?A[0]:M;for(let k=0;k<30;k++)dst.push(d[t+k]);}
+  const W=[rawMesh(A[0]),rawMesh(A[1])];for(let q=0;q<2;q++){let lo=1e9,hi=-1e9;for(let i=0;i<A[q].length;i+=10){lo=Math.min(lo,A[q][i]);hi=Math.max(hi,A[q][i]);}W[q].ext=Math.max(0,(hi-lo)/2);}
+  return{mid:rawMesh(M),w:W,span};}
+/* tear off the wings on these sides (0 is the -x one, 1 the +x one) */
+function breakWings(sides,f,v){
+  if(!f.sp)f.sp=splitWings(myLook().body);if(!f.sp)return;
+  const pm=planeMatrix(true),K=SCM(plane()),h=S.heading,cr=Math.cos(h),sr=Math.sin(h);let any=false;
+  for(const s of sides){if(f.off[s])continue;const P=f.sp.w[s];if(!P||!P.n)continue;f.off[s]=true;any=true;
+    const c=apply(K,P.c),w=apply(pm,c),sg=s?1:-1;
+    f.parts.push({s,m:P,c,x:w[0],y:w[1],z:w[2],vx:Math.sin(h)*v*.8+cr*sg*(5+Math.random()*9),vz:Math.cos(h)*v*.8-sr*sg*(5+Math.random()*9),vy:6+Math.random()*10,
+      hd:h,pt:S.pitch,rl:S.roll,sx:(Math.random()-.5)*5,sy:(Math.random()-.5)*5,sz:sg*(2+Math.random()*4),rest:false,hit:false});}
+  if(any){const dirt=bioMain(S.z)!==2;for(let i=0;i<14;i++)drops.push({x:S.x+(Math.random()-.5)*10,y:S.y+(Math.random()-.2)*3,z:S.z+(Math.random()-.5)*8,vx:(Math.random()-.5)*26,vy:4+Math.random()*14,vz:(Math.random()-.5)*26,age:.8,r:.35+Math.random()*.7,sand:false});}}
+
+/* what a falling wing, or the falling hull, glances off: timbers, trunks, bridges, walls and rocks. o has x,y,z and vx,vy,vz; it is pushed out and bounced. */
+function glance(o,r){
+  const p=[o.x,o.y,o.z],ci=Math.floor(p[2]/CH);let n=null,pen=0;
+  const see=(nx,ny,nz,d)=>{if(d>pen||!n){const l=Math.hypot(nx,ny,nz)||1;n=[nx/l,ny/l,nz/l];pen=d;}};
+  const cap=k=>{if(!capNear(k,p,r+1))return;const[d2,t]=segDist2(p,k.a,k.b),R=lerp(k.r,k.r1,t)+r;
+    if(d2<R*R){see(p[0]-(k.a[0]+(k.b[0]-k.a[0])*t),p[1]-(k.a[1]+(k.b[1]-k.a[1])*t),p[2]-(k.a[2]+(k.b[2]-k.a[2])*t),R-Math.sqrt(d2));}};
+  for(let i=ci-1;i<=ci+1;i++){const c=chunks.get(i);if(!c)continue;
+    for(const ob of c.obst){if(Math.abs(ob.z-p[2])>150)continue;for(const k of ob.caps)cap(k);}
+    for(const k of c.low){if(Math.abs(k.z-p[2])>45||p[1]>24)continue;cap(k);}
+    for(const T of c.trees.concat(c.itrees)){if(Math.abs(T[1]-p[2])>26||Math.abs(T[0]-p[0])>26)continue;const f=(p[1]-T[2])/T[3];if(f<.04||f>1)continue;
+      const R=(T[5]!==undefined&&f<T[5]&&T[6]?T[6]:T[4]*(1-f*.72)*.82)+r,dx=p[0]-T[0],dz=p[2]-T[1],d2=dx*dx+dz*dz;if(d2<R*R)see(dx,0,dz,R-Math.sqrt(d2));}
+    for(const{b}of c.bridges){if(Math.abs(b.z-p[2])>BT/2+r+3)continue;const top=DECK+(DECK_TOP[b.style]||6),u=p[0]-b.cx;
+      if(p[1]>top+r||b.open.some(o=>p[1]<openingTop(o,u)))continue;const dz=p[2]-b.z;
+      if(p[1]>top-1.5)see(0,1,0,top+r-p[1]);else see(0,0,dz<0?-1:1,BT/2+r-Math.abs(dz));}
+    for(const k of c.blocks){if(Math.abs(k.z-p[2])>70||Math.abs(k.x-p[0])>70||p[1]>k.y1+r||p[1]<k.y0-r)continue;
+      const cs=Math.cos(k.rot),sn=Math.sin(k.rot),dx=p[0]-k.x,dz=p[2]-k.z,lx=cs*dx-sn*dz,lz=sn*dx+cs*dz,ox=k.hx+r-Math.abs(lx),oz=k.hz+r-Math.abs(lz);
+      if(ox>0&&oz>0){if(p[1]>k.y1-1.5)see(0,1,0,k.y1+r-p[1]);else if(ox<oz){const g=lx<0?-1:1;see(cs*g,0,-sn*g,ox);}else{const g=lz<0?-1:1;see(sn*g,0,cs*g,oz);}}}
+    for(const k of c.rocks){if(Math.abs(k.z-p[2])>34||Math.abs(k.x-p[0])>34||p[1]-19>k.top)continue;
+      if(p[1]<k.top&&rockGap(k,p)<0){const nx=p[0]-k.x,nz=p[2]-k.z;see(nx,p[1]>k.top-3?Math.hypot(nx,nz)+8:0,nz,2);}}
+  }
+  if(!n)return null;
+  const vn=o.vx*n[0]+o.vy*n[1]+o.vz*n[2];
+  if(vn<0){o.vx-=1.38*vn*n[0];o.vy-=1.38*vn*n[1];o.vz-=1.38*vn*n[2];o.vx*=.93;o.vz*=.93;
+    if(vn<-10)for(let i=0;i<5;i++)drops.push({x:o.x,y:o.y,z:o.z,vx:(Math.random()-.5)*14+n[0]*8,vy:2+Math.random()*8,vz:(Math.random()-.5)*14+n[2]*8,age:.6,r:.3+Math.random()*.5,sand:true});}
+  o.x+=n[0]*pen;o.y+=n[1]*pen;o.z+=n[2]*pen;return n;}
+function stepParts(f,dt){
+  for(const p of f.parts){if(p.rest){continue;}
+    p.vy-=38*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.hd+=p.sy*dt;p.pt+=p.sx*dt;p.rl+=p.sz*dt;
+    {const mm=mmul(rotY(p.hd),mmul(rotX(-p.pt),rotZ(-p.rl))),ex=(p.m.ext||0)*SCM(plane())[0]*.9;let bonk=false;
+      for(const off of[0,1,-1]){const t={x:p.x+mm[0]*ex*off,y:p.y+mm[1]*ex*off,z:p.z+mm[2]*ex*off,vx:p.vx,vy:p.vy,vz:p.vz},bx=t.x,by=t.y,bz=t.z;
+        if(glance(t,off?2:2.6)){p.x+=t.x-bx;p.y+=t.y-by;p.z+=t.z-bz;p.vx=t.vx;p.vy=t.vy;p.vz=t.vz;bonk=true;}}
+      if(bonk){p.sx+=(Math.random()-.5)*5;p.sz+=(Math.random()-.5)*6;p.sy+=(Math.random()-.5)*4;}}
+    const sh=sandHeight(p.x,p.z)||0,g=Math.max(ground(p.x,p.z),sh),wet=surfAt(p.z)===0&&g<.5&&!sh,fl=wet?.4:Math.max(.9,g+.9);
+    if(p.y<=fl){p.y=fl;
+      if(wet){if(!p.hit){p.hit=true;splash(p.x,p.z,false);}p.vx*=1-Math.min(1,dt*3);p.vz*=1-Math.min(1,dt*3);p.vy=0;p.sx*=.9;p.sy*=.9;p.sz*=.9;}
+      else{if(p.vy<-4){p.vy*=-.22;}else p.vy=0;const fr=Math.min(1,dt*2.2);p.vx*=1-fr;p.vz*=1-fr;p.sx*=1-Math.min(1,dt*3);p.sy*=1-Math.min(1,dt*3);p.sz*=1-Math.min(1,dt*3);
+        const sp=Math.hypot(p.vx,p.vz);
+        if(sp>3){const dirt=bioMain(p.z)!==2;for(let i=0;i<Math.ceil(sp*dt*.45)+1;i++)drops.push({x:p.x+(Math.random()-.5)*7,y:g+.4,z:p.z+(Math.random()-.5)*7,vx:-p.vx*.2+(Math.random()-.5)*8,vy:3+Math.random()*9,vz:-p.vz*.2+(Math.random()-.5)*8,age:0,r:.5+Math.random()*1.1,sand:dirt});}
+        else if(Math.abs(p.sz)<.4)p.rest=true;}}}}
 function crash(why){
   sawCrash(why,S.arcade?A.pot.all:0);
   if(S.arcade)dropChain();
   bankFlight();
   S.why=why;S.remark=remark(why);S.roll=S.vroll;S.mode='crash';S.crashT=0;S.touchL=S.touchR=false;S.wetN=S.sandN=0;
   const v=S.speed;
+  const hp=HP;HP=null;
   S.fall=why==='sand'?{tip:true,base:sandHeight(S.x,S.z)||1,vx:Math.sin(S.heading)*v*.3,vz:Math.cos(S.heading)*v*.3}
     :{vx:Math.sin(S.heading)*v*.18,vz:Math.cos(S.heading)*v*.12,vy:4,spin:(S.roll>=0?1:-1)*2.4,wet:false};
+  const f=S.fall;f.live=true;f.off=[false,false];f.parts=[];f.v=v;f.sp=null;
+  /* what has a wing to lose: trees, timbers, bridges, rock, walls. The wing on the side that took the blow goes, or both if the nose took it. */
+  if(!f.tip&&['tree','wood','bridge','building','isle','rock','falls'].includes(why)){
+    let sides=[0,1];
+    if(hp&&why!=='falls'){const m=planeMatrix(true),lx=(hp[0]-S.x)*m[0]+(hp[1]-S.y)*m[1]+(hp[2]-S.z)*m[2],half=(SCM(plane())[0]||1)*(plane().span||34)/2;
+      if(Math.abs(lx)>half*.22)sides=[lx>0?1:0];}
+    breakWings(sides,f,v);
+    if(f.parts.length){f.vx*=.7;f.vz*=.7;}
+  }
   audioCrash();
 }
 const NM=6076.12; /* feet in a nautical mile; distances are stored in feet and only shown this way */
@@ -9603,6 +9699,9 @@ function render(ov){
   let cdir=CAMDIR,cr=CAMR0,cu=CAMU0;
   let target=add([S.camX-(narrow?4:12)*zk,S.camY,S.camZ+(narrow?100:118)*zk],mul(CAMU,asp<.75?82*S.look*zk:0));
   if(S.title)target=titleAim(target,fovy,asp,dist);
+  if(ZP>.002&&!S.title&&!S.bay&&!ov){const zp=ZP*ZP*(3-2*ZP);dist*=1-.74*zp; /* in close on the wreck; the logbook sits to the right on a wide screen, so the plane is held left of centre */
+    target=[lerp(target[0],S.x,zp),lerp(target[1],S.y+2,zp),lerp(target[2],S.z,zp)];
+    if(asp>1.3)target=add(target,mul(cr,zp*.27*dist*Math.tan(fovy/2)*asp));}
   if(S.bay&&!ov){ /* the hangar: close on the aeroplane, the classic angle, the plane held in the upper part of the picture above its selectors */
     const hs=plane().shadow[3]||17.5,tn=Math.tan(fovy/2),cov=narrow?.64:asp>1.6?(innerHeight<520?.2:.34):.46;
     const hsv=17.6*Math.pow(hs/17.6,.7); /* a bigger aeroplane looks somewhat bigger, not as big as it is: it must still fit the picture */
@@ -9676,7 +9775,14 @@ function render(ov){
   /* on the menu a locked aeroplane is a black shape, its propeller standing still */
   const black=S.mode==='menu'&&!S.title?planeBlack():0;gl.uniform1f(U.uBlack,black);
   const mine=myLook(); /* your own is not in the opening scene */
-  if(!S.title){gl.uniformMatrix4fv(U.uModel,false,pm);drawMesh(mine.body);drawCtl(U,pm,mine,S.cA,S.cE,S.cR);drawGear(U,pm,mine,S.mode==='menu'?gearTarget(plane(),S.z):(S.gearT||0));
+  const fl_=(S.mode==='crash'||S.mode==='over')&&S.fall&&S.fall.sp&&S.fall.parts.length?S.fall:null;
+  if(!S.title){gl.uniformMatrix4fv(U.uModel,false,pm);
+    if(fl_){drawMesh(fl_.sp.mid);for(let q=0;q<2;q++)if(!fl_.off[q])drawMesh(fl_.sp.w[q]);
+      for(const c of mine.ctl||[]){if(c.k==='A'&&fl_.off[c.pivot[0]>0?1:0])continue;const th=c.k==='A'?0:0;gl.uniformMatrix4fv(U.uModel,false,pm);drawMesh(c.mesh);}
+      gl.uniformMatrix4fv(U.uModel,false,pm);
+      const KK=SCM(plane());for(const p of fl_.parts){gl.uniformMatrix4fv(U.uModel,false,mmul(trans(p.x,p.y,p.z),mmul(rotY(p.hd),mmul(rotX(-p.pt),mmul(rotZ(-p.rl),mmul(trans(-p.c[0],-p.c[1],-p.c[2]),KK))))));drawMesh(p.m);}
+      gl.uniformMatrix4fv(U.uModel,false,pm);}
+    else{drawMesh(mine.body);drawCtl(U,pm,mine,S.cA,S.cE,S.cR);}drawGear(U,pm,mine,S.mode==='menu'?gearTarget(plane(),S.z):(S.gearT||0));
     if(S.mode==='crash'||S.mode==='over'||black===1)stoppedProps(U,pm,plane(),mine);}
   gl.uniform1f(U.uBlack,0);
   gl.uniform1f(U.uRecv,0);
@@ -9806,12 +9912,16 @@ function pace(now){
   if(d>2&&d<80){PACE.gaps.push(d);if(PACE.gaps.length>60)PACE.gaps.shift();
     if(++PACE.n%15===0&&PACE.gaps.length>=30){const g=PACE.gaps.slice().sort((x,y)=>x-y);PACE.r=g[Math.floor(g.length*.2)];PACE.k=/nopace/.test(HASH)?1:Math.max(1,Math.floor(16.67/PACE.r+.2));}}
 }
+let TS=1,ZP=0;
 function frame(now){
   requestAnimationFrame(frame);
   pace(now);
   if(window.__manual||away)return;
   if(now-last<(PACE.k-.5)*PACE.r&&last)return; /* not yet this frame's turn */
-  const raw=(now-last)/1000||.016;last=now;const dt=Math.min(raw,.05);
+  const raw=(now-last)/1000||.016;last=now;let dt=Math.min(raw,.05);
+  const crashing=(S.mode==='crash'||S.mode==='over')&&S.fall&&S.fall.live&&!S.paused;
+  if(crashing){TS+=(.3-TS)*Math.min(1,raw*7);ZP+=(1-ZP)*Math.min(1,raw*1.7);}else{TS=1;ZP=0;}
+  dt*=TS; /* a crash plays out in slow motion, close up, until the pilot chooses */
   const T0=performance.now();padPoll(T0);
   if(!S.paused){
     const steer=clamp((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)+touchSteer+padSteer,-1,1),climb=elevator(clamp((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)+touchClimb+padClimb,-1,1));
