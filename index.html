@@ -983,7 +983,7 @@ function freeMesh(m){gl.deleteVertexArray(m.vao);gl.deleteBuffer(m.buf);}
 const COMMON=`
 uniform vec3 uCam; uniform float uTime; uniform vec4 uPlane; /* x,y,z,heading */ uniform float uRoll; uniform vec4 uAir; /* wing: tip radius, half chord, centre, half span */ uniform float uFocus; uniform float uJet; uniform float uResH; uniform float uCrown;
 /* time of day (see todUpdate): the light's direction and colour, the ambient tint, the fog tint, and how dark it is (0 day .. 1 night) */
-uniform vec3 uSun,uSunCol,uAmbT,uFogM,uFogA,uWx; uniform float uNight;
+uniform vec3 uSun,uSunCol,uAmbT,uFogM,uFogA,uWx; uniform float uNight,uWet;
 #define SUN uSun
 /* the landing light: a soft cone from the nose with its own shadow map; and the wingtip lights, which glow on whatever is near */
 uniform mat4 uSpotVP; uniform vec4 uSpotP,uSpotD,uNavP[3],uLampP[8],uLampD[8]; uniform highp sampler2DShadow uSpotMap;
@@ -1136,6 +1136,20 @@ void main(){
       col=mix(col,vec3(.27,.30,.34),B.z*steep*smoothstep(.42,.68,noise(vW.xz*.05+vW.y*.09)));
       a=mix(a,.62,B.z*.65);b=mix(b,.55,B.z*.65);}
     col*=.76+a*.3+b*.2;
+    float wet=uWet*B.y; /* rain on the desert: the ground goes dark and damp, and the low flat places hold puddles that the drops dimple */
+    if(wet>.001){
+      col*=1.-.3*wet-.1*wet*smoothstep(.5,.95,n.y);
+      float fl=smoothstep(.88,.98,n.y);
+      float pn=noise(vW.xz*.05+vec2(3.1,7.7))*.62+noise(vW.xz*.15+vec2(1.3,.4))*.38;
+      float pud=smoothstep(.56-.1*wet,.72-.1*wet,pn)*fl*smoothstep(.15,.55,wet);
+      col=mix(col,vec3(.17,.115,.07)+fogOf(B)*.1,pud*.9);
+      float ring=0.;
+      for(int k=0;k<2;k++){
+        vec2 g=vW.xz*(k==0?.55:.9)+float(k)*17.3,ci=floor(g),f=fract(g);float h=h21(ci);
+        float ph=fract(uTime*(1.1+.5*float(k))+h*7.);vec2 ctr=vec2(.22+.56*fract(h*13.7),.22+.56*fract(h*41.3));
+        float d=length(f-ctr),rr=ph*.5;ring+=exp(-pow((d-rr)*15.,2.))*(1.-ph)*step(.35,h);}
+      col+=ring*pud*vec3(.5,.4,.3)*(.5+.5*(1.-uNight));
+    }
   } else if(m==3){ /* stone blocks */
     float u=abs(n.x)>.7?vW.z:vW.x; float row=floor(vW.y/2.6); float uu=u/5.5+mod(row,2.)*.5;
     float mortar=max(step(fract(vW.y/2.6),.09),step(fract(uu),.045));
@@ -1238,6 +1252,19 @@ void main(){
     float drift=smoothstep(.52,.78,noise(vec2(p.x*.075,p.y*.028+3.))+(1.-smoothstep(0.,26.,vE.x))*.35);
     q=mix(q,vec3(.82,.65,.41)*(.93+.1*sin(p.x*1.7+noise(p*.08)*9.)),drift);
     c=mix(c,q*1.1,dry);
+    float wd=uWet*B.y*dry; /* rain on the dry bed: darker, damp, with puddles in the low places that the raindrops dimple */
+    if(wd>.001){
+      c*=1.-.3*wd;
+      float pn=noise(p*.06+vec2(3.1,7.7))*.6+noise(p*.17+vec2(1.3,.4))*.4;
+      float pud=smoothstep(.62-.1*uWet,.74-.1*uWet,pn)*smoothstep(.12,.5,uWet)*dry*B.y;
+      c=mix(c,vec3(.17,.115,.07)+sky*.11,pud*.92);
+      float ring=0.;
+      for(int k=0;k<2;k++){
+        vec2 g=p*(k==0?.28:.45)+float(k)*17.3,ci=floor(g),f=fract(g);float h=h21(ci);
+        float ph=fract(uTime*(.9+.4*float(k))+h*7.);vec2 ctr=vec2(.25+.5*fract(h*13.7),.25+.5*fract(h*41.3));
+        float d=length(f-ctr),rr=ph*.42;ring+=exp(-pow((d-rr)*18.,2.))*(1.-ph)*step(.5,h);}
+      c+=ring*pud*vec3(.52,.42,.30)*(.5+.5*(1.-uNight));
+    }
   }
   c*=1.-castShade(vW)*.5;
   c*=1.-shadow(vW);
@@ -5644,7 +5671,7 @@ function todUpdate(day){
   T.lampPl=T.lamp*(day?1:WX.flick);
 }
 function lightUp(u){gl.uniformMatrix4fv(u.uSpotVP,false,SPOT.vp);gl.uniform4f(u.uSpotP,SPOT.p[0],SPOT.p[1],SPOT.p[2],SPOT.on?SPOT.p[3]:0);gl.uniform4fv(u.uSpotD,SPOT.d);gl.uniform4fv(u['uNavP[0]'],SPOT.nav);gl.uniform4fv(u['uLampP[0]'],SPOT.lp);gl.uniform4fv(u['uLampD[0]'],SPOT.ld);gl.uniform1i(u.uSpotMap,1);}
-function todUp(u){gl.uniform3fv(u.uSun,TD.sun);gl.uniform3fv(u.uSunCol,TD.sunCol);gl.uniform3fv(u.uAmbT,TD.amb);gl.uniform3fv(u.uFogM,TD.fogM);gl.uniform3fv(u.uFogA,TD.fogA);gl.uniform3f(u.uWx,WX.fog,WX.haze,WX.bliz);gl.uniform1f(u.uNight,TD.n);}
+function todUp(u){gl.uniform3fv(u.uSun,TD.sun);gl.uniform3fv(u.uSunCol,TD.sunCol);gl.uniform3fv(u.uAmbT,TD.amb);gl.uniform3fv(u.uFogM,TD.fogM);gl.uniform3fv(u.uFogA,TD.fogA);gl.uniform3f(u.uWx,WX.fog,WX.haze,WX.bliz);gl.uniform1f(u.uWet,WX.rain);gl.uniform1f(u.uNight,TD.n);}
 
 /* ---------- plants (unit height unless noted). Material 10 sways and is never given autumn colours. ---------- */
 (function(){
@@ -8906,19 +8933,20 @@ function wxStep(dt){
   if(WX.bolt){WX.bolt.age+=dt;if(WX.bolt.age>.5)WX.bolt=null;}
   if(WX.ghost){WX.ghost.age+=dt;if(WX.ghost.age>2)WX.ghost=null;}
   if(WX.pre){ /* static builds up on the airframe for about a second, then the bolt */
-    const p=WX.pre;if(!live||S.mode!=='fly'){WX.pre=null;}else{p.t+=dt;p.i=.12+.88*Math.pow(Math.min(1,p.t/p.dur),2.2);
+    const p=WX.pre;if(!live||S.mode!=='fly'){WX.pre=null;}else{p.t+=dt;p.i=.1+.9*Math.pow(Math.min(1,p.t/p.dur),2.2);
       p.snd-=dt;if(p.snd<0){p.snd=.06+.1*(1-p.i);burst('highpass',3200+Math.random()*2500,.05+.16*p.i,.05);}
       if(p.t>=p.dur){WX.pre=null;wxLightning(true,true);}}}
   if(WX.storm>.55&&live&&!S.paused&&!WX.pre){WX.next-=dt;
-    if(WX.next<=0){WX.next=2.2+Math.random()*6.5;if(S.mode==='fly'&&Math.random()<.14){WX.pre={t:0,dur:1.05,i:.12,snd:0};WX.next=4;}else wxLightning(false);}}
+    if(WX.next<=0){WX.next=2.2+Math.random()*6.5;if(S.mode==='fly'&&Math.random()<.14){WX.pre={t:0,dur:3,i:.1,snd:0};WX.next=6;}else wxLightning(false);}}
   if(WX.stun>0){WX.jt-=dt;}
   /* rain on the air and the water */
-  const cold=CITY?0:bioW(S.z+150)[2],want=Math.round(WX.rain*(1-cold)*(live?430:0));
+  const cold=CITY?0:bioW(S.z+150)[2],want=Math.round(WX.rain*(1-cold)*(live?430+900*WX.storm:0));
   const wd=windAt(S.z)*.5;
   while(WX.drops.length<want)WX.drops.push(wxDrop({},false));if(WX.drops.length>want)WX.drops.length=want;
   for(const q of WX.drops){q.y-=105*dt;q.x+=(wd+4)*dt;if(q.y<.3||q.z<S.z-50||Math.abs(q.x-S.x)>150)wxDrop(q,true);}
-  if(want>0&&live&&Math.random()<dt*60*WX.rain){const z=S.z+15+Math.random()*(120+Math.random()*180);const hw=Math.min(halfW(z,1),halfW(z,-1));
-    if(!surfAt(z))rings.push({x:cx(z)+(Math.random()*2-1)*hw*.9,z,age:0,life:.7,r:2+Math.random()*3});}
+  if(want>0&&live){const n=Math.min(14,Math.round(dt*(60*WX.rain+260*WX.storm)+Math.random()));
+    for(let k=0;k<n;k++){const z=S.z+8+Math.random()*(100+Math.random()*220),hw=Math.min(halfW(z,1),halfW(z,-1));
+      if(!surfAt(z))rings.push({x:cx(z)+(Math.random()*2-1)*hw*.92,z,age:0,life:.55+.25*Math.random(),r:2+Math.random()*(3+2*WX.storm)});}}
 }
 function wxDrop(q,top){q.x=S.x+(Math.random()-.5)*280*(.35+.65*Math.random());q.y=top?70+Math.random()*50:Math.random()*120;q.z=S.z-30+Math.pow(Math.random(),1.5)*300;return q;}
 function wxLightning(hitMe,fire){
@@ -9608,12 +9636,16 @@ function buildDial(){
 function odometer(){
   const show=S.mode==='fly'||S.mode==='crash';if($('miles').hidden===show)$('miles').hidden=!show;
   if(!show)return;if(!dialBuilt)buildDial();
-  if(WX.stun>0){ /* struck by lightning: the dial flickers and the needle goes wild until the controls come back */
-    dialEl.dlptr.setAttribute('transform','rotate('+(Math.random()*360).toFixed(1)+' 100 100)');dialEl.dlarc.setAttribute('stroke-dasharray',(Math.random()*427).toFixed(1)+' 427');
-    dialEl.dlagl.textContent=Math.round(Math.random()*199);$('miles').style.opacity=Math.random()<.45?'.2':'1';WX.dialGl=true;return;}
-  else if(WX.dialGl){WX.dialGl=false;$('miles').style.opacity='';hudMiles='';}
   const mi=S.dist/NM,m=mi<100?mi.toFixed(2):mi.toFixed(1);
   const agl=Math.max(0,Math.round(S.y-Math.max(0,groundAt(S.x,S.z)))),coin=((totals.dist+Math.max(0,S.dist-S.bankedDist))/(COIN_NM*NM))%1,key=m+'|'+agl+'|'+coin.toFixed(3);
+  { /* static building before a strike, and the strike itself: the dial flickers and the needle strays, a little at first and then wildly */
+    const q=WX.stun>0?1:WX.pre?Math.pow(Math.min(1,WX.pre.t/WX.pre.dur),1.8)*.95:0;
+    if(q>0){const w=q*q,f0=Math.min(1,agl/200),rnd=Math.random;
+      dialEl.dlptr.setAttribute('transform','rotate('+((f0*360+(rnd()-.5)*2*180*w*(q>=1?1:.8)+360)%360).toFixed(1)+' 100 100)');
+      dialEl.dlarc.setAttribute('stroke-dasharray',((rnd()<w?rnd():f0)*427).toFixed(1)+' 427');
+      dialEl.dlagl.textContent=rnd()<w*1.1?Math.round(rnd()*199):agl;
+      $('miles').style.opacity=rnd()<w*.5?'.2':'1';WX.dialGl=true;return;}
+    if(WX.dialGl){WX.dialGl=false;$('miles').style.opacity='';hudMiles='';}}
   if(key===hudMiles)return;hudMiles=key;
   dialEl.dldist.textContent=m;dialEl.dlagl.textContent=agl;
   const f=Math.min(1,agl/200);dialEl.dlptr.setAttribute('transform','rotate('+(f*360).toFixed(1)+' 100 100)');
@@ -10789,7 +10821,12 @@ function render(ov){
   const puff=(c,r,type,al,ph)=>{const pt=(a,b)=>v.push(c[0]+CAMR[0]*a*r+CAMU[0]*b*r,c[1]+CAMR[1]*a*r+CAMU[1]*b*r,c[2]+CAMR[2]*a*r+CAMU[2]*b*r,a,b,type,al,ph);pt(-1,-1);pt(1,-1);pt(1,1);pt(-1,-1);pt(1,1);pt(-1,1);};
   for(const m of smoke){const q=m.age/(m.life||SMOKE_LIFE);if(m.dust)puff([m.x,m.y,m.z],1+q*5,8,.42*Math.min(1,m.age*4)*(1-q),.97);else if(m.chim)puff([m.x,m.y,m.z],m.big?2.4+q*17:1.6+q*11,8,(m.big?.85:.62)*Math.min(1,m.age*2)*(1-q),.45+q*.4);else puff([m.x,m.y,m.z],3+q*12,8,.9*(1-q),q);}
   /* rain, and the lightning bolt */
-  if(WX.drops.length){const al=.3*(.4+.6*(1-TD.n)+.2*WX.flash),sl=(windAt(S.z)*.5+4)/105;for(const q of WX.drops)quad([q.x,q.y,q.z],[sl*4.5,4.5,0],mul(CAMR,.11),9,al);}
+  if(WX.drops.length){const st=WX.storm,al=Math.min(1,.3*(.62+.38*(1-TD.n)+.3*WX.flash)*(1+.9*st)),sl=(windAt(S.z)*.5+4+10*st)/105,len=4.5*(1+.9*st),wd=.11+.05*st;
+    for(const q of WX.drops)quad([q.x,q.y,q.z],[sl*len,len,0],mul(CAMR,wd),9,al);
+    if(st>.15){ /* the storm lashes the view: long streaks right in front of the camera, redrawn about twenty times a second */
+      const R=rng((Math.floor(S.t*20)*104729+7)>>>0),F=[CAMR[1]*CAMU[2]-CAMR[2]*CAMU[1],CAMR[2]*CAMU[0]-CAMR[0]*CAMU[2],CAMR[0]*CAMU[1]-CAMR[1]*CAMU[0]],n=Math.round(70*st),a2=(.38+.2*(1-TD.n))*Math.min(1,st*1.2);
+      for(let k=0;k<n;k++){const d=6+R()*34,x=(R()*2-1)*d*.95,y=(R()*2-1)*d*.55,L=d*(.18+.22*R()),c=[eye[0]+F[0]*d+CAMR[0]*x+CAMU[0]*y,eye[1]+F[1]*d+CAMR[1]*x+CAMU[1]*y,eye[2]+F[2]*d+CAMR[2]*x+CAMU[2]*y];
+        quad(c,[CAMR[0]*L*.35-CAMU[0]*L*0+0,L,CAMR[2]*L*.35],mul(CAMR,.05+.03*R()),9,a2*(.5+.5*R()));}}}
   if(WX.bolt){const b=WX.bolt,a=Math.max(0,1-b.age/.5)*(b.age<.16?1:(Math.floor(b.age*40)%2?.5:.9));
     for(let i=0;i<b.pts.length-1;i++){const p0=b.pts[i],p1=b.pts[i+1];for(let j=0;j<5;j++){const t=j/5,c=[p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t,p0[2]+(p1[2]-p0[2])*t],D=Math.hypot(c[0]-eye[0],c[1]-eye[1],c[2]-eye[2]);puff(c,1.6+D*.0095,16,.95*a,.5);}}}
   wxGhostDraw(VP);
