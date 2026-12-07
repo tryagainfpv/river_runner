@@ -1,4 +1,15 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+#coinpop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 13%);width:0;height:0;z-index:130;pointer-events:none}
+#coinpop .cp{position:absolute;left:-46px;top:-28px;width:92px;height:56px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45));will-change:transform,opacity}
+#coinbal{position:fixed;right:calc(max(14px,env(safe-area-inset-right,0px)) + 62px);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:131;pointer-events:none;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 8px;border-radius:999px;background:rgba(36,27,12,.82);color:#ffe9a0;font:700 26px/1 var(--hand,inherit);box-shadow:0 3px 10px rgba(0,0,0,.4);opacity:0;transform:translateY(-10px)}
+#coinbal svg{width:46px;height:28px}
+#coinbal small{font:600 15px/1 var(--hand,inherit);opacity:.8;margin-right:2px}
+
+#miles{width:176px;height:176px;font:0;filter:drop-shadow(0 5px 9px rgba(0,0,0,.55))}
+#miles svg{display:block;width:100%;height:100%}
+#miles text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-variant-numeric:tabular-nums}
+@media (max-width:640px),(max-height:520px){#miles{width:128px;height:128px;left:10px}}
+</style></head><body>
 <title>River Runner</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
@@ -635,7 +646,7 @@ body.pad button:focus,body.pad [role=tab]:focus{outline:3px solid var(--cub);out
 <div id="soft" class="line"></div>
 <div id="warn" class="line" role="status"><span id="warnmain"></span><small id="warnsub"></small></div>
 <div id="hud" hidden><div id="score">0</div></div>
-<div id="miles" hidden><span id="mi">0.00</span><small>NM</small></div>
+<div id="miles" hidden></div>
 <div id="pops" aria-live="polite"><div id="callout"><div class="line1"><b id="mult">&#215;1</b><span id="cwords"><span id="cname"></span><b id="cpts"></b></span></div><span id="chain"><i id="chainfill"></i></span><span id="pot"></span><span id="pips" aria-hidden="true"></span></div></div>
 <div id="bay" hidden>
 <button id="bayback" type="button">&#8249; Back</button>
@@ -7617,7 +7628,7 @@ function autoStep(dt){
   S.gain=Math.max(0,S.z-Math.max(S.zFar,z0));S.zFar=Math.max(S.zFar,S.z);
   if(over||B.autoT>BOUND.most){B.guided=true;B.aim=null;B.plan=0;}
 }
-function tick(dt,steer,climb){
+function tick(dt,steer,climb){coinWatch();
   S.t+=dt;{const f=S.mode==='fly'||S.mode==='intro'?1:0,k=Math.min(1,dt*9);S.cA=(S.cA||0)+((steer||0)*f-(S.cA||0))*k;S.cE=(S.cE||0)+((climb||0)*f-(S.cE||0))*k;S.cR=(S.cR||0)+((steer||0)*.7*f-(S.cR||0))*k;} /* the stick and pedals, for the moving surfaces */
 showGear();{const w=gearTarget(plane(),S.z);S.gearT=S.gearT===undefined?w:S.gearT+clamp(w-S.gearT,-dt*1.1,dt*1.1);}if(S.mode!=='menu')S.look+=(0-S.look)*Math.min(1,dt*1.1);
   if(S.mode==='intro'&&S.introT>=TIP_AT)S.mode='fly'; /* the controls are yours the moment the tip appears */
@@ -7819,6 +7830,41 @@ function audioUpdate(){
 }
 function burst(type,f,g,dur){if(!AU)return;const{ac,out,nb}=AU,t=ac.currentTime,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),gn=ac.createGain();s.buffer=nb;fl.type=type;fl.frequency.value=f;
   gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(gn).connect(out);s.start(t,Math.random());s.stop(t+dur);}
+
+/* A pilot coin earned in the air: it drops in at the top of the screen with a clink, flies to the corner and the balance ticks up there. */
+let coinSeen=0,coinQueue=0,coinBusy=false;
+function coinWatch(){
+  if(typeof S==='undefined'||SCOUT)return;
+  const live=Math.floor((totals.dist+Math.max(0,S.dist-S.bankedDist))/(COIN_NM*NM)+1e-9);
+  if(S.mode!=='fly'){coinSeen=live;return;}
+  if(live>coinSeen){coinQueue+=live-coinSeen;coinSeen=live;runCoinQueue();}
+}
+function coinSound(){
+  if(!AU)return;const{ac,out}=AU,t=ac.currentTime;
+  [[2637,0,.22],[3951,.012,.16]].forEach(([hz,dt,len])=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+dt;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.05,s+.004);g.gain.exponentialRampToValueAtTime(.0005,s+len);o.connect(g).connect(out);o.start(s);o.stop(s+len+.02);});
+  [1046.5,1318.5,1568,2093].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+.16+i*.065;o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.04,s+.01);g.gain.exponentialRampToValueAtTime(.0005,s+.2);o.connect(g).connect(out);o.start(s);o.stop(s+.22);});
+}
+const COINSVG='<svg viewBox="0 0 40 24" aria-hidden="true"><defs><radialGradient id="cpgold" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#f2b705"/><stop offset="1" stop-color="#9a6a00"/></radialGradient></defs><path d="M13 11C9 7 4 6 0 6.500c2 1.600 4 2.300 6.500 2.600-2 0-3.600.2-5 .6 2 1.400 4.300 2 7 1.800-1.300.3-2.300.7-3 1.200 2.300.8 4.500.5 6.500-.4z" fill="#f6d35a" stroke="#8a5d00" stroke-width=".6"/><path transform="matrix(-1 0 0 1 40 0)" d="M13 11C9 7 4 6 0 6.500c2 1.600 4 2.300 6.500 2.600-2 0-3.600.2-5 .6 2 1.400 4.300 2 7 1.800-1.300.3-2.300.7-3 1.200 2.300.8 4.500.5 6.500-.4z" fill="#f6d35a" stroke="#8a5d00" stroke-width=".6"/><circle cx="20" cy="12" r="8.6" fill="url(#cpgold)" stroke="#8a5d00" stroke-width="1"/><circle cx="20" cy="12" r="6.4" fill="none" stroke="#b07c00" stroke-width=".8"/><path d="M20 7.600l1.300 2.900 3.100.3-2.300 2.100.7 3.100-2.800-1.600-2.800 1.600.7-3.100-2.300-2.100 3.100-.3z" fill="#a87100"/></svg>';
+function runCoinQueue(){
+  if(coinBusy||coinQueue<=0)return;coinBusy=true;coinQueue--;
+  let host=document.getElementById('coinpop');if(!host){host=document.createElement('div');host.id='coinpop';document.body.appendChild(host);}
+  let bal=document.getElementById('coinbal');if(!bal){bal=document.createElement('div');bal.id='coinbal';document.body.appendChild(bal);}
+  const after=coinsHeld()+Math.max(0,coinSeen-coinsEarned())-coinQueue,before=Math.max(0,after-1);
+  bal.innerHTML=COINSVG+'<small>Plane coins</small><b>'+before+'</b>';
+  const c=document.createElement('div');c.className='cp';c.innerHTML=COINSVG;host.appendChild(c);
+  const rect=host.getBoundingClientRect(),tx=window.innerWidth-rect.left-76-72,ty=18-rect.top+8;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fall=c.animate([{transform:'translateY(-220px) rotate(-25deg) scale(.7)',opacity:0},{transform:'translateY(0) rotate(0deg) scale(1.15)',opacity:1,offset:.55},{transform:'translateY(-26px) rotate(6deg) scale(1.05)',offset:.75},{transform:'translateY(0) rotate(0) scale(1.1)',opacity:1}],{duration:still?200:720,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});
+  setTimeout(coinSound,still?0:380);
+  fall.onfinish=()=>setTimeout(()=>{
+    bal.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:260,fill:'forwards'});
+    const fly=c.animate([{transform:'translate(0,0) scale(1.1) rotate(0)'},{transform:'translate('+(tx*.5)+'px,'+(ty*.4-60)+'px) scale(.8) rotate(200deg)',offset:.5},{transform:'translate('+tx+'px,'+ty+'px) scale(.38) rotate(360deg)',opacity:.9}],{duration:still?200:760,easing:'cubic-bezier(.45,0,.6,1)',fill:'forwards'});
+    fly.onfinish=()=>{c.remove();bal.querySelector('b').textContent=after;
+      bal.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:320});
+      setTimeout(()=>{if(coinQueue>0){coinBusy=false;runCoinQueue();return;}
+        bal.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>{coinBusy=false;};},2000);};
+  },still?0:260);
+}
 function chime(step){if(!AU)return;const{ac,out}=AU,t=ac.currentTime,f=440*Math.pow(2,[0,2,4,7,9,12,14,16,19,21][Math.min(9,step-1)]/12);
   [f,f*1.5].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+i*.07;o.frequency.value=hz;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.045,s+.015);g.gain.exponentialRampToValueAtTime(.0005,s+.55);o.connect(g).connect(out);o.start(s);o.stop(s+.6);});}
 function audioWhistle(){if(!AU)return;const{ac,out}=AU,t=ac.currentTime,lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.connect(out);
@@ -8552,11 +8598,47 @@ function arcadeUpdate(dt){
   if(S.mode==='fly')runCountdown(dt);
 }
 let hudScore=-1;
-let hudMiles='';
-/* the odometer, top left, in both kinds of flight */
+let hudMiles='',dialBuilt=false,dialEl={};
+/* the flight instrument, top left, in both kinds of flight: distance flown, height above the ground, and the meter that fills toward the next plane coin */
+function buildDial(){
+  const R=(a,r)=>[100+Math.sin(a)*r,100-Math.cos(a)*r];let t='';
+  for(let i=0;i<40;i++){const ft=i*5,a=ft/200*Math.PI*2,maj=ft%50===0,mid=ft%10===0,r0=maj?72:mid?77:80,[x0,y0]=R(a,r0),[x1,y1]=R(a,86);
+    const col=ft>=150?'#ff5a4a':ft>=140?'#ffb340':'#e9ece8';t+='<line x1="'+x0.toFixed(1)+'" y1="'+y0.toFixed(1)+'" x2="'+x1.toFixed(1)+'" y2="'+y1.toFixed(1)+'" stroke="'+col+'" stroke-width="'+(maj?2.6:mid?1.6:1)+'"/>';}
+  const lab=(txt,a)=>{const[x,y]=R(a,63);return '<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#e9ece8">'+txt+'</text>';};
+  let seg='';for(let i=0;i<10;i++)seg+='<rect x="'+(72+i*6.6).toFixed(1)+'" y="123" width="5" height="12" rx="1" fill="#241d0c"/>';
+  $('miles').innerHTML='<svg viewBox="0 0 200 200" role="img" aria-label="Flight instrument: distance, height above ground, progress to the next plane coin"><defs>'+
+    '<linearGradient id="dlhs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3e44"/><stop offset=".5" stop-color="#16181b"/><stop offset="1" stop-color="#2a2d32"/></linearGradient>'+
+    '<radialGradient id="dlfc" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#1b1d21"/><stop offset="1" stop-color="#08090a"/></radialGradient>'+
+    '<radialGradient id="dlgold" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#f2b705"/><stop offset="1" stop-color="#9a6a00"/></radialGradient>'+
+    '<g id="dlcoin"><path d="M13 11C9 7 4 6 0 6.5c2 1.6 4 2.3 6.5 2.6-2 0-3.6.2-5 .6 2 1.4 4.3 2 7 1.8-1.3.3-2.3.7-3 1.2 2.3.8 4.5.5 6.5-.4z" fill="#f6d35a" stroke="#8a5d00" stroke-width=".6"/><path transform="matrix(-1 0 0 1 40 0)" d="M13 11C9 7 4 6 0 6.5c2 1.6 4 2.3 6.5 2.6-2 0-3.6.2-5 .6 2 1.4 4.3 2 7 1.8-1.3.3-2.3.7-3 1.2 2.3.8 4.5.5 6.5-.4z" fill="#f6d35a" stroke="#8a5d00" stroke-width=".6"/><circle cx="20" cy="12" r="8.6" fill="url(#dlgold)" stroke="#8a5d00" stroke-width="1"/><path d="M20 7.6l1.3 2.9 3.1.3-2.3 2.1.7 3.1-2.8-1.6-2.8 1.6.7-3.1-2.3-2.1 3.1-.3z" fill="#a87100"/></g></defs>'+
+    '<rect x="3" y="3" width="194" height="194" rx="24" fill="url(#dlhs)" stroke="#4b4f56" stroke-width="2"/>'+
+    '<g fill="#6b6f76"><circle cx="17" cy="17" r="3"/><circle cx="183" cy="17" r="3"/><circle cx="17" cy="183" r="3"/><circle cx="183" cy="183" r="3"/></g>'+
+    '<circle cx="100" cy="100" r="89" fill="url(#dlfc)" stroke="#5a5e66" stroke-width="2"/>'+t+
+    '<circle id="dlarc" cx="100" cy="100" r="68" fill="none" stroke="#35d0c0" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 427" transform="rotate(-90 100 100)" opacity=".85"/>'+
+    lab('50',Math.PI/2)+lab('100',Math.PI)+lab('150',Math.PI*1.5)+
+    '<g id="dlptr"><path d="M100 29L92.500 10H107.500Z" fill="#ffffff" stroke="#ff8a1f" stroke-width="2" stroke-linejoin="round"/></g>'+
+    '<text x="100" y="40" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1" fill="#9aa4a8">DIST</text>'+
+    '<rect x="50" y="44" width="100" height="30" rx="5" fill="#030404" stroke="#3a3d42" stroke-width="1.5"/>'+
+    '<text id="dldist" x="122" y="68" text-anchor="end" font-size="23" font-weight="700" fill="#f4f6f1">0.00</text><text x="127" y="68" font-size="10" font-weight="700" fill="#9aa4a8">NM</text>'+
+    '<rect x="64" y="84" width="72" height="24" rx="4" fill="#030404" stroke="#3a3d42" stroke-width="1.5"/>'+
+    '<text x="69" y="101" font-size="9" font-weight="700" fill="#9aa4a8">AGL</text><text id="dlagl" x="118" y="102" text-anchor="end" font-size="17" font-weight="700" fill="#f4f6f1">0</text><text x="121" y="102" font-size="9" font-weight="700" fill="#9aa4a8">FT</text>'+
+    '<g transform="translate(45 117.500) scale(.62)"><use href="#dlcoin"/></g>'+
+    '<rect x="70" y="121" width="68" height="16" rx="3" fill="#030404" stroke="#3a3d42" stroke-width="1.5"/>'+
+    '<clipPath id="dlclip"><rect x="72" y="123" width="64" height="12"/></clipPath><rect id="dlfill" x="72" y="123" width="0" height="12" fill="#f2b705" clip-path="url(#dlclip)"/>'+
+    '<g fill="#030404">'+Array.from({length:9},(_,i)=>'<rect x="'+(72+(i+1)*6.4-.6).toFixed(1)+'" y="123" width="1.2" height="12"/>').join('')+'</g>'+
+    '<text x="100" y="152" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing=".5" fill="#9aa4a8">NEXT COIN</text></svg>';
+  for(const k of['dldist','dlagl','dlarc','dlptr','dlfill'])dialEl[k]=$('miles').querySelector('#'+k);dialBuilt=true;
+}
 function odometer(){
   const show=S.mode==='fly'||S.mode==='crash';if($('miles').hidden===show)$('miles').hidden=!show;
-  if(!show)return;const m=(S.dist/NM).toFixed(2);if(m!==hudMiles){hudMiles=m;$('mi').textContent=m;}
+  if(!show)return;if(!dialBuilt)buildDial();
+  const mi=S.dist/NM,m=mi<100?mi.toFixed(2):mi.toFixed(1);
+  const agl=Math.max(0,Math.round(S.y-Math.max(0,groundAt(S.x,S.z)))),coin=((totals.dist+Math.max(0,S.dist-S.bankedDist))/(COIN_NM*NM))%1,key=m+'|'+agl+'|'+coin.toFixed(3);
+  if(key===hudMiles)return;hudMiles=key;
+  dialEl.dldist.textContent=m;dialEl.dlagl.textContent=agl;
+  const f=Math.min(1,agl/200);dialEl.dlptr.setAttribute('transform','rotate('+(f*360).toFixed(1)+' 100 100)');
+  dialEl.dlarc.setAttribute('stroke-dasharray',(f*427).toFixed(1)+' 427');dialEl.dlarc.setAttribute('stroke',agl>=153?'#ff5a4a':agl>=140?'#ffb340':'#35d0c0');
+  dialEl.dlfill.setAttribute('width',(coin*64).toFixed(1));
 }
 function hud(){
   odometer();
@@ -9748,7 +9830,7 @@ function frame(now){
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 openMenu();
-window.__game={openBay,closeBay,flyFromBay,bayKeys,get bayOpen(){return bayOpen},FACTS,funFact,get fact(){return factNow},pauseFlight,resumeFlight,restartFlight,goBack,AWARDS,awards,earn,openBook,closeBook,turnBook,creditPast,stampCount,get flightLog(){return FL},fitCard,showAbout,closeAbout,unlockAll,gifts,showTitle,showLake,titleStep,TITLE,openFolder,closeFolder,musicUpdate,pluckSamples,barNotes,TUNE,MUSIC,muteAll,musicMute,audioMute,audioStart,get band(){return band},get AU(){return AU},get quiet(){return quiet},get muted(){return muted},pickPaint,paintOf,shownPaint,unlockPaint,cansEarned,cansHeld,get paintbox(){return paintbox},myLook,spawnTraffic,unlockPlane,planeBlack,coinsEarned,coinsHeld,loadHangar,get hangar(){return hangar},bankChain,dropChain,writeScore,addPoints,bankPoints,SAVE,loadPilot,selectPilot,newPilot,deletePilot,readPilots,get totals(){return totals},get flights(){return flights},get invert(){return invert},bankFlight,showCard,crash,BIRD_ALT,poseAt,TRAFFIC,trafficHit,spawnTraffic,get traffic(){return traffic},FOLLOW,COMBO,SCORE,multFor,trick,runCountdown,holdChain,endChain,arcadeUpdate,passedUnder,takeControl,PILOT,BOUND,offRiver,takeOver,pickLayout,get layout(){return layout},SIM,simStep,setAttitude,openFolder,closeFolder,showPage,get page(){return page},get folderOpen(){return folderOpen},get away(){return away},get muted(){return muted},PLANES,pickPlane,get planeIndex(){return planeIndex},get birds(){return birds},updateBeast,updateBird,updateCroc,setScout,bioW,surfAt,windAt,iceAt,get SCOUT(){return SCOUT},get smoke(){return smoke},get flakes(){return flakes},S,A,arcadeBest,startFlight,openMenu,sandHeight,get MZ(){return MZ},tick,flyStep,best,get trails(){return trails},get chunks(){return chunks},render,words,reset,streamChunks,hitTest,planeMatrix,cx,halfW,get events(){return events},keys};
+window.__game={coinPop:()=>{coinQueue++;runCoinQueue();},openBay,closeBay,flyFromBay,bayKeys,get bayOpen(){return bayOpen},FACTS,funFact,get fact(){return factNow},pauseFlight,resumeFlight,restartFlight,goBack,AWARDS,awards,earn,openBook,closeBook,turnBook,creditPast,stampCount,get flightLog(){return FL},fitCard,showAbout,closeAbout,unlockAll,gifts,showTitle,showLake,titleStep,TITLE,openFolder,closeFolder,musicUpdate,pluckSamples,barNotes,TUNE,MUSIC,muteAll,musicMute,audioMute,audioStart,get band(){return band},get AU(){return AU},get quiet(){return quiet},get muted(){return muted},pickPaint,paintOf,shownPaint,unlockPaint,cansEarned,cansHeld,get paintbox(){return paintbox},myLook,spawnTraffic,unlockPlane,planeBlack,coinsEarned,coinsHeld,loadHangar,get hangar(){return hangar},bankChain,dropChain,writeScore,addPoints,bankPoints,SAVE,loadPilot,selectPilot,newPilot,deletePilot,readPilots,get totals(){return totals},get flights(){return flights},get invert(){return invert},bankFlight,showCard,crash,BIRD_ALT,poseAt,TRAFFIC,trafficHit,spawnTraffic,get traffic(){return traffic},FOLLOW,COMBO,SCORE,multFor,trick,runCountdown,holdChain,endChain,arcadeUpdate,passedUnder,takeControl,PILOT,BOUND,offRiver,takeOver,pickLayout,get layout(){return layout},SIM,simStep,setAttitude,openFolder,closeFolder,showPage,get page(){return page},get folderOpen(){return folderOpen},get away(){return away},get muted(){return muted},PLANES,pickPlane,get planeIndex(){return planeIndex},get birds(){return birds},updateBeast,updateBird,updateCroc,setScout,bioW,surfAt,windAt,iceAt,get SCOUT(){return SCOUT},get smoke(){return smoke},get flakes(){return flakes},S,A,arcadeBest,startFlight,openMenu,sandHeight,get MZ(){return MZ},tick,flyStep,best,get trails(){return trails},get chunks(){return chunks},render,words,reset,streamChunks,hitTest,planeMatrix,cx,halfW,get events(){return events},keys};
 requestAnimationFrame(frame);$('play').focus({preventScroll:true});
 </script>
 
