@@ -5154,7 +5154,11 @@ const PLANES=(function(){
      towards 1 as well (60% of the real gap in roll, 50% in pitch), so that the heavy ones are slow to turn but not helpless. */
   const CRUISE={j3:75,champ:85,l4:78,supercub:100,carbon:115,kitfox:105,zenith:100,rebel:100,storch:95,courier:140,beaver:143,c185:148,waco:110,reliant:128,seabee:108,otter:160,goose:150,bronco:240,mustang:275,p38:275,p47:270,f82:286,spitfire:300,f4u:300,t28:203,t6:170,stagger:202,spirit:110,stearman:96,pitts:152,ercoupe:105,c172:140,catalina:115};
   const NIMBLE={j3:1,champ:1,l4:1,supercub:1.25,carbon:1.5,kitfox:1.45,zenith:1.4,rebel:1.3,storch:.85,courier:.8,beaver:.75,c185:.9,waco:1.5,reliant:.75,seabee:.7,otter:.75,goose:.7,bronco:1.4,mustang:2.2,p38:1.7,p47:1.9,f82:1.6,spitfire:2.1,f4u:1.9,t28:1.6,t6:1.5,stagger:1.2,spirit:0.8,stearman:1.1,pitts:2.0,ercoupe:1.15,c172:1.1,catalina:.6};
-  const speedOf=id=>{const r=CRUISE[id]/CRUISE.j3;let e=r>1.5?1.5+(r-1.5)*.3:r;if(e>1.6)e=1.6+(e-1.6)*.15;return Math.round(e*100)/100;}; /* eased above 1.5x, and very little more above 1.6x */
+  /* speeds, squeezed: bush planes fly like the J-3, other civil planes a touch faster, warbirds the fastest, half the old spread */
+  const SPEEDS={j3:1,champ:1.02,l4:1.01,supercub:1.02,kitfox:1.02,zenith:1.02,rebel:1.02,storch:1.0,courier:1.04,beaver:1.03,c185:1.04,otter:1.04,goose:1.03,seabee:1.02,catalina:1.04,reliant:1.05,
+    carbon:1.08,waco:1.07,stearman:1.06,ercoupe:1.06,c172:1.08,spirit:1.07,stagger:1.1,pitts:1.12,
+    t6:1.2,t28:1.22,bronco:1.18,p47:1.32,p38:1.32,mustang:1.34,f82:1.32,f4u:1.35,spitfire:1.35};
+  const speedOf=id=>SPEEDS[id]||1;
   /* every type turns about as tightly as the J-3 and banks about as briskly: the nimble ones get only a small edge (a tenth at most),
    the heavy ones lose a little. The turn itself is scaled to the speed (flyStep, simStep), so a fast type does not swing wide */
 const rollOf=id=>Math.round(clamp(1+(NIMBLE[id]-1)*.08,.96,1.1)*100)/100,pitchOf=id=>Math.round(clamp(1+(NIMBLE[id]-1)*.06,.97,1.08)*100)/100;
