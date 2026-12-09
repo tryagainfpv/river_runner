@@ -619,7 +619,7 @@ body.paused #follow,body.paused #soft,body.paused #warn,body.paused #pops,body.p
 @media (max-width:760px){#tabs{gap:2px;padding:0 6px 0 8px}#tabs button{letter-spacing:.02em;font-size:10px;padding:0 1px}}
 
 /* ---------- the hangar: the aeroplane flying itself up the river, close, with its two selectors floating below ---------- */
-#menu.bay #stack{display:none}
+#menu.bay .sheet{visibility:hidden}
 #bay{position:fixed;inset:0;z-index:7;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 16px)}
 #bay[hidden]{display:none}
 #bayback{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);pointer-events:auto;cursor:pointer;font:600 12px/1 var(--print);letter-spacing:.12em;text-transform:uppercase;color:#f2e9d0;background:var(--pen);border:0;border-radius:4px;padding:9px 12px}
@@ -791,6 +791,58 @@ body #bay #opened{color:var(--red);border-color:var(--red);background:rgba(242,2
 @media (prefers-reduced-motion:reduce){#hfold,#hleaf{animation:none}}
 @media (max-height:520px){#bayfacts .maker,#bayfacts .first{font-size:15px;line-height:1.2}}
 @media (prefers-reduced-motion:reduce){#bay #opened{animation:none}}
+/* ---------- one worn folder, one worn paper ----------
+   Every page carries the same overlay of creases, a coffee ring and specks; every folder the same scuffs and scratches. The
+   overlays are drawn at start (see "worn paper and worn card") and never take a click. */
+:where(.leaf,.tome,.front,.inside,.pboard,.stub,.ptab,#hfold,#tsfolder .back){position:relative}
+.leaf,.front,.inside,.stub,.ptab,.pboard,#hfold,#tsfolder .back,#tsfolder .front{isolation:isolate}
+.leaf::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--wrinkle) 0 0/100% 100% no-repeat}
+#about::after,.psheet::after,#hleaf::after{background-image:var(--wrinkle2)}
+#tutorial::after,#menu .sheet:nth-child(2n)::after{transform:scaleX(-1)}
+#hleaf::after,.tome::after{transform:scaleY(-1)}
+.front::after,.inside::after,.pboard::after,.stub::after,.ptab::after,#hfold::after,#tsfolder .back::after,#tsfolder .front::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--kwear) 0 0/100% 100% no-repeat}
+.inside::after,.pboard::after,#tsfolder .back::after{background-image:var(--kwear2)}
+#tsdoc,#tsdoc2{background:var(--wrinkle) 0 0/100% 100% no-repeat,#f1ead8 repeating-linear-gradient(0deg,transparent 0 27px,rgba(80,70,50,.07) 27px 28px);box-shadow:0 0 0 7px var(--kraft),0 0 0 8px var(--kraft-dark),0 30px 70px rgba(0,0,0,.7)}
+/* the same size everywhere: the main folder, the pause folder, the hangar and the secret files are all 540 wide */
+.pfolder{width:min(540px,100%)}
+#hfold{width:min(540px,100%)}
+#tsfolder{width:min(84vw,540px,calc((100vh - 40px)*.84));aspect-ratio:.84}
+#tsdoc,#tsdoc2{width:min(92vw,540px);min-height:min(calc(100vh - 28px),620px)}
+/* the achievements book is a folder laid open: a crease down the middle, a page on each side */
+.tome{border-left-width:0;padding-left:22px}
+.tome::before{content:"";position:absolute;top:104px;bottom:0;left:50%;width:60px;margin-left:-30px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(70,46,14,.09) 28%,rgba(60,38,10,.30) 47.5%,rgba(255,250,232,.46) 50%,rgba(60,38,10,.17) 53%,rgba(70,46,14,.08) 72%,transparent)}
+.btab{position:absolute;left:30px;top:-27px;height:22px;padding:0 22px;border-radius:7px 7px 0 0;background:var(--kwear),var(--grain),var(--kraft);font:700 11px/23px var(--print);letter-spacing:.22em;text-transform:uppercase;color:#4a3a1c;box-shadow:inset 0 1px 0 rgba(255,236,196,.55)}
+
+/* ---------- one folder, and pages that turn ----------
+   The hangar and the pause page lie exactly over the folder's own page (same place, size and tilt: see foldBox and alignBay),
+   under the same tabs. Moving between pages turns a page about the spine: forward, the old page swings away; back, the
+   new one swings down onto it. */
+@keyframes pgin{from{transform:perspective(1700px) rotateY(-104deg);filter:brightness(.78)}to{transform:perspective(1700px) rotateY(0);filter:none}}
+@keyframes pgout{from{transform:perspective(1700px) rotateY(0);filter:none}to{transform:perspective(1700px) rotateY(-104deg);filter:brightness(.78)}}
+#menu .sheet,#hleaf,.pfolder{transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#menu .sheet.flipin{animation:pgin .56s cubic-bezier(.4,.1,.2,1) both;z-index:3;visibility:visible}
+#menu .sheet.flipout{animation:pgout .56s cubic-bezier(.4,.1,.2,1) both;z-index:3;visibility:visible;pointer-events:none}
+#menu .sheet.under{visibility:visible;z-index:1}
+#menu.bay,#menu.turning{z-index:8}
+#menu.bay .holder,#menu.turning .holder{pointer-events:none}
+#menu.bay #tabs,#menu.turning #tabs{pointer-events:auto}
+#menu.bay .sheet.flipout,#menu.bay .sheet.flipin{visibility:visible}
+#bayback{display:none}
+#hfold{position:fixed;left:0;top:0;margin:0;padding:0;background:none;box-shadow:none;border-radius:0;transform:rotate(-.8deg);animation:none;pointer-events:none}
+#hfold::before,#hfold::after{display:none}
+#hleaf{pointer-events:auto;border-radius:2px 3px 3px 2px;box-shadow:none;padding:13px 22px 12px 46px;animation:none}
+#bay.leaving #hleaf{pointer-events:none}
+@media (max-width:520px){#hleaf{padding:10px 14px 9px 42px}}
+#pause{background:rgba(14,28,30,.34);align-items:flex-start;justify-content:flex-start;padding:0}
+.pfolder{position:fixed;left:0;top:0;width:540px;display:flex;flex-direction:column;transform:rotate(-.8deg);animation:pgin .5s cubic-bezier(.4,.1,.2,1) both;filter:drop-shadow(0 18px 30px rgba(10,28,28,.45))}
+.ptabs{flex:none;display:flex;align-items:flex-end;padding:0 12px 0 16px;height:31px}
+.ptab{margin:0;width:calc((100% - 8px)/3);height:31px;padding:0;display:flex;align-items:center;justify-content:center;font:600 12px/1 var(--print);letter-spacing:.14em;color:var(--pen);border-radius:9px 9px 0 0;background:var(--grain),var(--leaf);box-shadow:0 -2px 5px rgba(40,26,6,.2)}
+.ptab::after{display:none}
+.pboard{flex:1;min-height:0;padding:0;border-radius:0;background:none;box-shadow:none}
+.pboard::after{display:none}
+.psheet{height:100%;box-sizing:border-box;border-radius:2px 3px 3px 2px;padding:13px 22px 12px 46px;overflow-y:auto}
+@media (min-width:901px){#bookgrid li:nth-child(4n+2){margin-right:16px}#bookgrid li:nth-child(4n+3){margin-left:16px}}
+@media (max-width:900px){.tome::before{display:none}}
 </style>
 <div id="boot" role="status" aria-live="polite"><h1>River Runner</h1><div class="bar wait" id="bootbar"><i></i></div><p id="bootmsg">Building the hangar…</p><button id="bootskip" type="button">Skip</button></div>
 <div id="prep" aria-hidden="true"><span id="prepmsg"></span><span class="bar"><i id="prepbar"></i></span></div>
@@ -951,6 +1003,7 @@ body #bay #opened{color:var(--red);border-color:var(--red);background:rgba(242,2
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wingstamp" viewBox="0 0 200 100"><g fill="currentColor"><path d="M69 39C52 27 29 22 4 23c9 8 20 12 33 14-10 0-19 0-27 1 10 8 22 11 36 11-8 1-15 2-21 4 11 6 22 7 33 5-6 2-10 4-13 6 9 4 18 2 25-3z"/><path transform="matrix(-1 0 0 1 200 0)" d="M69 39C52 27 29 22 4 23c9 8 20 12 33 14-10 0-19 0-27 1 10 8 22 11 36 11-8 1-15 2-21 4 11 6 22 7 33 5-6 2-10 4-13 6 9 4 18 2 25-3z"/><ellipse cx="100" cy="36.500" rx="4.200" ry="12.500"/><ellipse cx="100" cy="63.500" rx="4.200" ry="12.500"/><circle cx="100" cy="50" r="6"/></g><g fill="none" stroke="currentColor"><circle cx="100" cy="50" r="34" stroke-width="4.500"/><circle cx="100" cy="50" r="28" stroke-width="1.600"/></g></symbol></svg>
 <div id="book" role="dialog" aria-modal="true" aria-labelledby="booktitle" hidden>
   <div class="tome leaf">
+    <span class="btab" aria-hidden="true">Achievements</span>
     <header><div class="title"><div class="printed owner">Pilot&#8217;s logbook</div><h2 id="booktitle">Achievements</h2></div><p id="bookcount"></p><button id="bookclear" type="button" hidden>Clear New</button><button id="bookclose" type="button">Back</button></header>
     <div id="booktabs" role="tablist" aria-label="Sections"></div>
     <ul id="bookgrid" role="tabpanel"></ul>
@@ -1031,7 +1084,7 @@ body #bay #opened{color:var(--red);border-color:var(--red);background:rgba(242,2
 <div id="gearnote" role="status" hidden></div>
 <div id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
   <div class="pfolder">
-    <span class="ptab" aria-hidden="true">Flight</span>
+    <div class="ptabs" aria-hidden="true"><span class="ptab">Flight</span></div>
     <div class="pboard"><div class="psheet leaf ruled">
       <div class="printed">River Runner</div>
       <h2 id="pause-title">Paused</h2>
@@ -1066,6 +1119,39 @@ window.addEventListener('error',function(e){var m=document.getElementById('bootm
 const $=id=>document.getElementById(id);
 const canvas=$('gl');
 
+/* ---------- worn paper and worn card, drawn once at start ----------
+   Two transparent overlays, laid over every page (wrinkles, a coffee ring, specks, a lifted corner) and over every folder
+   (scuffed edges, scratches, creases, a dark stain). They come from a fixed seed, so the wear is always in the same place. */
+(function(){
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function crease(c,R,x,y,ang,len,w,dark,lite){
+    const seg=30,bend=(R()-.5)*len*.16;c.save();c.translate(x,y);c.rotate(ang);
+    for(let i=0;i<seg;i++){const u=(i+.5)/seg,env=Math.pow(Math.sin(Math.PI*u),.7),sl=len/seg,ox=(u-.5)*len,oy=bend*(1-4*(u-.5)*(u-.5)),ww=w*(.4+.6*env);
+      const g=c.createLinearGradient(0,oy-ww,0,oy+ww);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.36,'rgba(60,38,10,'+(dark*env).toFixed(3)+')');g.addColorStop(.5,'rgba(255,251,236,'+(lite*env).toFixed(3)+')');g.addColorStop(.64,'rgba(60,38,10,'+(dark*.3*env).toFixed(3)+')');g.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=g;c.fillRect(ox-sl*.6,oy-ww,sl*1.2,ww*2);}
+    c.restore();}
+  function make(W,H,draw){const cv=document.createElement('canvas');cv.width=W;cv.height=H;draw(cv.getContext('2d'),W,H);return cv.toDataURL('image/png');}
+  function paper(seed){return make(900,680,(c,W,H)=>{const R=rng(seed);
+    let g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.34,W/2,H/2,Math.max(W,H)*.74);g.addColorStop(0,'rgba(110,78,30,0)');g.addColorStop(1,'rgba(110,78,30,.11)');c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(let i=0;i<3;i++)crease(c,R,R()*W,R()*H,(R()<.5?-1:1)*(.15+R()*1.2),220+R()*340,10+R()*10,.01+R()*.012,.04+R()*.05);
+    for(let i=0;i<2;i++){const x=W*(.15+R()*.7),y=H*(.15+R()*.7),r=34+R()*40;g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(150,100,40,.008)');g.addColorStop(.8,'rgba(150,100,40,.016)');g.addColorStop(.9,'rgba(120,76,26,.04)');g.addColorStop(.95,'rgba(120,76,26,.015)');g.addColorStop(1,'rgba(120,76,26,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+    for(let i=0;i<45;i++){c.fillStyle='rgba(70,50,20,'+(.025+R()*.05).toFixed(2)+')';c.beginPath();c.arc(R()*W,R()*H,.4+R()*1.3,0,7);c.fill();}
+    g=c.createLinearGradient(W,H,W-88,H-88);g.addColorStop(0,'rgba(60,40,12,.12)');g.addColorStop(.5,'rgba(255,250,232,.2)');g.addColorStop(.52,'rgba(90,62,20,.05)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.moveTo(W,H);c.lineTo(W-90,H);c.lineTo(W,H-90);c.fill();
+  });}
+  function card(seed){return make(900,680,(c,W,H)=>{const R=rng(seed);
+    let g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(60,36,8,0)');g.addColorStop(1,'rgba(60,36,8,.15)');c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(let i=0;i<2;i++)crease(c,R,R()*W,R()*H,(R()-.5)*1.3,260+R()*340,9+R()*8,.02,.05);
+    for(let i=0;i<2;i++){const x=R()*W,y=R()*H,r=50+R()*70;g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(50,30,6,.06)');g.addColorStop(1,'rgba(50,30,6,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+    c.lineCap='round';
+    for(let i=0;i<22;i++){const x=R()*W,y=R()*H,a=-.35+(R()-.5)*.5,l=14+R()*70;c.strokeStyle='rgba(255,236,190,'+(.04+R()*.08).toFixed(2)+')';c.lineWidth=.6+R()*1.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();}
+    for(let i=0;i<12;i++){const x=R()*W,y=R()*H,a=-.35+(R()-.5)*.5,l=10+R()*50;c.strokeStyle='rgba(60,36,8,'+(.04+R()*.07).toFixed(2)+')';c.lineWidth=.5+R();c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();}
+    for(let i=0;i<70;i++){const e=R()*4|0,t=R()*16,x=e<2?R()*W:(e===2?t:W-t),y=e<2?(e?H-t:t):R()*H;c.strokeStyle='rgba(255,232,180,'+(.07+R()*.14).toFixed(2)+')';c.lineWidth=.8+R()*1.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+(R()-.5)*14,y+(R()-.5)*14);c.stroke();}
+    for(let i=0;i<80;i++){c.fillStyle='rgba(50,30,6,'+(.025+R()*.05).toFixed(2)+')';c.beginPath();c.arc(R()*W,R()*H,.4+R()*1.2,0,7);c.fill();}
+  });}
+  try{const s=document.documentElement.style;
+    s.setProperty('--wrinkle','url('+paper(11)+')');s.setProperty('--wrinkle2','url('+paper(29)+')');
+    s.setProperty('--kwear','url('+card(5)+')');s.setProperty('--kwear2','url('+card(17)+')');}catch(e){}
+})();
 /* ---------- saving ----------
    Everything a pilot owns is kept under that pilot's own keys. With no pilot chosen nothing is read or written. If the
    browser will not keep data, it is held in memory until the page is closed. */
@@ -9226,13 +9312,41 @@ const modeCount=()=>advOn()?3:2;
 function menuPick(i){if(i>=modeCount())i=modeCount()-1;menuIndex=i;showCam();const b=[$('relax'),$('arcade'),$('adversary')];b.forEach((e,k)=>e.classList.toggle('sel',k===i));$('tohangar').innerHTML=i===2?'Choose Jet &#8250;':'Choose Aircraft &#8250;';if(i===2)$('adversary').classList.remove('new');if(folderOpen&&page==='menu'&&!away&&!bayOpen)b[i].focus({preventScroll:true});}
 function showAdv(){$('adversary').hidden=!advOn();if(!advOn()&&menuIndex===2)menuPick(0);}
 /* the folder: closed when the game is first opened; inside, three tabbed pages */
+
+/* ---------- where the folder is ----------
+   The folder's size and place change with the screen. They are noted whenever it is on show, so that the hangar (which lies
+   over its page) and the pause page (which is shown when the folder is not) stand exactly where it does. */
+let FB=null;
+function noteFolder(){
+  const h=document.querySelector('#menu .holder'),pg=$('page-menu');if(!h||!pg||$('menu').hidden)return;
+  const r=h.getBoundingClientRect();if(!r.width)return;
+  let x=0,y=0,e=pg;while(e&&e!==h){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}
+  if(e!==h)return;
+  const W=h.offsetWidth,H=h.offsetHeight,m=getComputedStyle(h).transform,t=m&&m!=='none'?m.match(/matrix\(([^)]+)\)/):null,q=t?t[1].split(',').map(Number):[1,0],th=Math.atan2(q[1],q[0]);
+  const dx=x+pg.offsetWidth/2-W/2,dy=y+pg.offsetHeight/2-H/2,cx=r.left+r.width/2,cy=r.top+r.height/2;
+  FB={cx,cy,w:W,h:H,pcx:cx+dx*Math.cos(th)-dy*Math.sin(th),pcy:cy+dx*Math.sin(th)+dy*Math.cos(th),pw:pg.offsetWidth,ph:pg.offsetHeight};
+}
+function boxStyle(el,cx,cy,w,h){const top=Math.max(0,cy-h/2),bot=Math.min(innerHeight-6,cy+h/2),hh=Math.max(120,bot-top);
+  el.style.left=(cx-w/2)+'px';el.style.top=top+'px';el.style.width=w+'px';el.style.height=hh+'px';}
+function alignBay(){noteFolder();const b=FB||{pcx:innerWidth/2,pcy:innerHeight/2,pw:Math.min(526,innerWidth-16),ph:innerHeight-40};boxStyle($('hfold'),b.pcx,b.pcy,b.pw,b.ph);}
+function alignPause(){const b=FB||{cx:innerWidth/2,cy:innerHeight/2,w:Math.min(540,innerWidth-16),h:innerHeight-40},f=document.querySelector('.pfolder');boxStyle(f,b.cx,b.cy,b.w,b.h);}
+addEventListener('resize',()=>{noteFolder();if(bayOpen)alignBay();if(S.paused)alignPause();});
+/* a page turns: the old one swings away (going forward) or the new one swings down (going back); both stay in sight until it lands */
+let flipT=0;
+function flipPages(a,b,forward){
+  if(!a||!b||a===b||!folderOpen||bayOpen||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  clearTimeout(flipT);const all=document.querySelectorAll('#menu .sheet');all.forEach(e=>e.classList.remove('flipin','flipout','under'));void b.offsetWidth;
+  if(forward){a.classList.add('flipout');b.classList.add('under');}else{b.classList.add('flipin');a.classList.add('under');}
+  flipT=setTimeout(()=>all.forEach(e=>e.classList.remove('flipin','flipout','under')),600);
+}
 const PAGES=['menu','options','log','debug']; /* the tabbed pages; before them comes the page of pilots */
-function showPage(name){page=name;showAdv();
+function showPage(name){const oldName=page,oldEl=$('page-'+oldName);page=name;showAdv();
   $('unlockall').querySelector('em').textContent='every plane and paint scheme, for testing';
   if(name!=='menu')revertPlane();else showLock();
   const choosing=name==='pilots';$('folder').classList.toggle('choosing',choosing);$('page-pilots').classList.toggle('on',choosing);
   for(const n of PAGES){const on=n===name,t=$('tab-'+n);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$('page-'+n).classList.toggle('on',on);}
   if(name==='log')fillLogbook();
+  {const order=['pilots',...PAGES];flipPages(oldEl,$('page-'+name),order.indexOf(name)>order.indexOf(oldName));}noteFolder();
   setTimeout(bonusCheck,0);}
 function tabStep(d){if(!folderOpen||bayOpen||S.mode!=='menu'||!PAGES.includes(page))return;const V=PAGES.filter(n=>!$('tab-'+n).hidden);turnTo(V[(V.indexOf(page)+d+V.length)%V.length]);if(page==='menu')menuPick(menuIndex);}
 function turnTo(name){showPage(name);$('tab-'+name).focus({preventScroll:true});}
@@ -9283,7 +9397,18 @@ function startFlight(arcade){
    Behind the folder the opening scene carries on. "Choose Aircraft" puts the folder away and brings up the river with the
    aeroplane flying itself up it, close, from the classic camera, whatever the camera setting; its maker, name and paint
    float below. The selectors never change the camera setting. */
-function bayUI(on){$('bay').hidden=!on;$('menu').classList.toggle('bay',on);}
+let bayT=0;
+/* opening the hangar: the folder's page lifts at its right edge and swings over the spine, and the hangar lies under it. Shutting it:
+   that page swings back down over the hangar. */
+function bayUI(on,soft){clearTimeout(bayT);const bay=$('bay'),menu=$('menu'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,pg=$('page-'+page),all=document.querySelectorAll('#menu .sheet');
+  bay.classList.remove('leaving');all.forEach(e=>e.classList.remove('flipin','flipout','under'));menu.classList.remove('turning');
+  if(on){alignBay();bay.hidden=false;menu.classList.add('bay');
+    if(!still&&pg){void pg.offsetWidth;pg.classList.add('flipout');bayT=setTimeout(()=>pg.classList.remove('flipout'),600);}
+    return;}
+  menu.classList.remove('bay');
+  if(soft&&!bay.hidden&&!still&&pg){menu.classList.add('turning');bay.classList.add('leaving');void pg.offsetWidth;pg.classList.add('flipin');
+    bayT=setTimeout(()=>{bay.hidden=true;bay.classList.remove('leaving');menu.classList.remove('turning');pg.classList.remove('flipin');},600);}
+  else bay.hidden=true;}
 function showBay(){
   dropVeil();reset(0,undefined,{mode:'menu',mz:-2600,bay:true});
   const z=S.z,x0=cx(z),h=Math.atan2(cx(z+110)-x0,110);let lane=0;
@@ -9302,7 +9427,7 @@ function openBay(instant){
   focusBay();
 }
 function closeBay(){
-  if(!bayOpen)return;bayOpen=false;stampUnlocked(false);revertPlane();advBay=false;bayUI(false);
+  if(!bayOpen)return;bayOpen=false;stampUnlocked(false);revertPlane();advBay=false;bayUI(false,true);
   VIEW.close();menuPick(menuIndex);$('tohangar').focus({preventScroll:true});
 }
 function focusBay(){if(!bayOpen)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();bayRow=0;bayMark();} /* the picked row is shown by its yellow light, not by a focus ring */
@@ -9359,7 +9484,7 @@ function showPauseButton(){const off=!canPause()||!!S.paused||away;if($('pausebt
 function shutPause(){if(!$('pauseopts').hidden){$('pauseopts').hidden=true;$('pmain').hidden=false;$('pause-title').textContent='Paused';}$('pause').hidden=true;document.body.classList.remove('paused');}
 function pauseFlight(){
   if(!canPause()||S.paused||away)return;S.paused=true;dropControls();
-  $('pausenote').hidden=!S.arcade||!!SCOUT;$('pause').hidden=false;document.body.classList.add('paused');showPauseButton();$('resume').focus({preventScroll:true});
+  $('pausenote').hidden=!S.arcade||!!SCOUT;alignPause();$('pause').hidden=false;document.body.classList.add('paused');showPauseButton();$('resume').focus({preventScroll:true});
 }
 function resumeFlight(){if(!S.paused)return;S.paused=false;dropControls();shutPause();showPauseButton();canvas.focus({preventScroll:true});}
 /* a flight started over is first put away as one left for the menu would be: what was banked is kept */
@@ -9483,6 +9608,7 @@ for(const[id,step]of[['paintprev',-1],['paintnext',1]])$(id).addEventListener('c
 for(const[i,id]of['relax','arcade','adversary'].entries())$(id).addEventListener('click',()=>{audioStart();chooseMode(i);});
 $('tohangar').addEventListener('click',()=>openBay());
 $('bayback').addEventListener('click',()=>{audioStart();closeBay();});
+$('tabs').addEventListener('click',e=>{if(!bayOpen)return;const b=e.target.closest('button');if(!b)return;e.stopImmediatePropagation();e.preventDefault();audioStart();closeBay();if(b.id.indexOf('tab-')===0)turnTo(b.id.slice(4));},true);
 $('start').addEventListener('click',()=>flyFromBay());
 $('unlock').addEventListener('click',()=>{if(unlockPlane())$('start').focus({preventScroll:true});});
 $('paintunlock').addEventListener('click',()=>{if(paintLocked()?unlockPaint():selectPaint())$('paintnext').focus({preventScroll:true});});
